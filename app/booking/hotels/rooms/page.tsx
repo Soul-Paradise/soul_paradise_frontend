@@ -737,6 +737,8 @@ function RoomCard({
   onSelect,
   isSelected,
   loadingPrice,
+  breakfastRate = null,
+  onAddBreakfast,
 }: {
   room: RoomOption;
   nights: number;
@@ -745,7 +747,11 @@ function RoomCard({
   onSelect: (room: RoomOption) => void;
   isSelected: boolean;
   loadingPrice: boolean;
+  /** The same room's breakfast rate, when this rate has no breakfast. */
+  breakfastRate?: RoomOption | null;
+  onAddBreakfast?: (rate: RoomOption) => void;
 }) {
+  const breakfastExtra = breakfastRate ? breakfastRate.totalRate - room.totalRate : 0;
   const hasSavings = room.baseRate > room.totalRate && room.baseRate > 0 && room.totalRate > 0;
   const savings = hasSavings ? room.baseRate - room.totalRate : 0;
   const topFacilities = room.facilities.slice(0, 4);
@@ -790,6 +796,21 @@ function RoomCard({
                 </svg>
                 <span className="text-xs text-orange-700 font-medium">{room.boardBasis}</span>
               </div>
+            )}
+
+            {/* Same room, breakfast rate */}
+            {breakfastRate && onAddBreakfast && (
+              <button
+                type="button"
+                onClick={() => onAddBreakfast(breakfastRate)}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-(--color-links) border border-(--color-links) rounded-full px-2.5 py-1 hover:bg-blue-50 transition-colors"
+              >
+                <span aria-hidden="true">+</span>
+                Add breakfast
+                {breakfastExtra > 0
+                  ? ` for ${fmt(breakfastExtra, room.currency)} more`
+                  : ` (${fmt(breakfastRate.totalRate, room.currency)})`}
+              </button>
             )}
 
             {/* Badges */}
@@ -1224,6 +1245,126 @@ function SectionTabs({
 const AMENITIES_INITIAL_LIMIT = 3;
 const ROOMS_INITIAL_LIMIT = 3;
 
+// ── Meal plans ──
+// Benzy returns the same room once per meal plan (Room Only, Breakfast, Half
+// board ...), each as its own rate. These let the guest pick a plan, and add
+// breakfast to a room-only rate by switching to that room's breakfast rate.
+
+type MealPlanKey = 'roomOnly' | 'breakfast' | 'halfBoard' | 'fullBoard' | 'allInclusive';
+type MealPlanFilter = 'all' | MealPlanKey;
+
+const MEAL_PLANS: Array<{ key: MealPlanKey; label: string }> = [
+  { key: 'roomOnly', label: 'Room only' },
+  { key: 'breakfast', label: 'Breakfast included' },
+  { key: 'halfBoard', label: 'Half board' },
+  { key: 'fullBoard', label: 'Full board' },
+  { key: 'allInclusive', label: 'All inclusive' },
+];
+
+function mealPlanOf(room: Pick<RoomOption, 'boardBasis' | 'boardBasisType'>): MealPlanKey | null {
+  switch ((room.boardBasisType || '').toLowerCase()) {
+    case 'roomonly': return 'roomOnly';
+    case 'bedandbreakfast': return 'breakfast';
+    case 'halfboard': return 'halfBoard';
+    case 'fullboard': return 'fullBoard';
+    case 'allinclusive': return 'allInclusive';
+  }
+  // Type "Other": fall back to the supplier's own wording.
+  const d = (room.boardBasis || '').toLowerCase();
+  if (/all[\s-]*inclusive/.test(d)) return 'allInclusive';
+  if (/full[\s-]*board|\(ap\)|american plan/.test(d)) return 'fullBoard';
+  if (/half[\s-]*board|\(map\)|lunch or dinner|breakfast \+ (lunch|dinner)/.test(d)) return 'halfBoard';
+  if (/breakfast|\(cp\)|continental plan|\bb&b\b|\bbb\b/.test(d)) return 'breakfast';
+  if (/room[\s-]*only|\(ep\)|european plan|no meals/.test(d)) return 'roomOnly';
+  return null;
+}
+
+/** Breakfast comes with every plan above room only. */
+function includesBreakfast(plan: MealPlanKey | null): boolean {
+  return plan === 'breakfast' || plan === 'halfBoard' || plan === 'fullBoard' || plan === 'allInclusive';
+}
+
+/** "Breakfast included" also lists half/full board and all inclusive rates. */
+function matchesMealPlan(room: RoomOption, filter: MealPlanFilter): boolean {
+  if (filter === 'all') return true;
+  const plan = mealPlanOf(room);
+  return filter === 'breakfast' ? includesBreakfast(plan) : plan === filter;
+}
+
+const roomKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * For each room name, its cheapest breakfast rate. A rate with the same
+ * refundability is preferred, so adding breakfast doesn't quietly turn a
+ * free-cancellation booking into a non-refundable one.
+ */
+function breakfastRatesByRoom(rooms: RoomOption[]): Map<string, RoomOption[]> {
+  const map = new Map<string, RoomOption[]>();
+  for (const r of rooms) {
+    if (!includesBreakfast(mealPlanOf(r)) || !(r.totalRate > 0)) continue;
+    const k = roomKey(r.roomName);
+    map.set(k, [...(map.get(k) ?? []), r]);
+  }
+  for (const list of map.values()) list.sort((a, b) => a.totalRate - b.totalRate);
+  return map;
+}
+
+function breakfastUpgradeFor(room: RoomOption, byRoom: Map<string, RoomOption[]>): RoomOption | null {
+  // Only a rate known to have no meals; an unstated plan might include breakfast.
+  if (mealPlanOf(room) !== 'roomOnly') return null;
+  const list = byRoom.get(roomKey(room.roomName));
+  if (!list?.length) return null;
+  return list.find((r) => r.refundable === room.refundable) ?? list[0];
+}
+
+function MealPlanFilterBar({
+  rooms,
+  value,
+  onChange,
+}: {
+  rooms: RoomOption[];
+  value: MealPlanFilter;
+  onChange: (v: MealPlanFilter) => void;
+}) {
+  const options = MEAL_PLANS.map((p) => {
+    const list = rooms.filter((r) => matchesMealPlan(r, p.key));
+    const prices = list.map((r) => r.totalRate).filter((x) => x > 0);
+    return { ...p, count: list.length, from: prices.length ? Math.min(...prices) : 0 };
+  }).filter((o) => o.count > 0);
+  const plans = new Set(rooms.map(mealPlanOf).filter(Boolean));
+  // Nothing to choose between when every rate has the same meal plan.
+  if (plans.size < 2) return null;
+
+  const chip = (active: boolean) =>
+    `px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors ${
+      active
+        ? 'bg-(--color-links) border-(--color-links) text-white'
+        : 'bg-white border-gray-200 text-gray-700 hover:border-(--color-links) hover:text-(--color-links)'
+    }`;
+
+  return (
+    <div className="mb-4" role="group" aria-label="Meal plan">
+      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Meal plan</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={chip(value === 'all')} aria-pressed={value === 'all'} onClick={() => onChange('all')}>
+          All ({rooms.length})
+        </button>
+        {options.map((o) => (
+          <button
+            key={o.key}
+            type="button"
+            className={chip(value === o.key)}
+            aria-pressed={value === o.key}
+            onClick={() => onChange(o.key)}
+          >
+            {o.label} ({o.count}){o.from > 0 ? ` · from ${fmt(o.from, 'INR')}` : ''}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function HotelAmenitiesSection({ hotel }: { hotel: HotelDetailInfo }) {
   const [expanded, setExpanded] = useState(false);
   const groups = hotel.facilityGroups || [];
@@ -1512,6 +1653,12 @@ function RoomsContent() {
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState<SectionKey>('photos');
   const [roomsExpanded, setRoomsExpanded] = useState(false);
+  const [mealPlan, setMealPlan] = useState<MealPlanFilter>('all');
+  const visibleRooms = useMemo(
+    () => rooms.filter((r) => matchesMealPlan(r, mealPlan)),
+    [rooms, mealPlan],
+  );
+  const breakfastByRoom = useMemo(() => breakfastRatesByRoom(rooms), [rooms]);
   const [error, setError] = useState<string | null>(null);
 
   const [selectedRoom, setSelectedRoom] = useState<RoomOption | null>(null);
@@ -1587,6 +1734,14 @@ function RoomsContent() {
     window.scrollTo({ top, behavior: 'smooth' });
     setActiveSection(key);
   }, []);
+
+  /** Switch to the same room's breakfast rate and keep it in view. */
+  function addBreakfast(rate: RoomOption) {
+    setMealPlan('breakfast');
+    const pos = rooms.filter((r) => matchesMealPlan(r, 'breakfast')).indexOf(rate);
+    setRoomsExpanded(pos >= ROOMS_INITIAL_LIMIT);
+    void selectRoom(rate);
+  }
 
   async function selectRoom(room: RoomOption) {
     setSelectedRoom(room);
@@ -1748,9 +1903,18 @@ function RoomsContent() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-gray-900">
-                  {rooms.length} Room{rooms.length !== 1 ? 's' : ''} Available
+                  {visibleRooms.length} Room{visibleRooms.length !== 1 ? 's' : ''} Available
                 </h2>
               </div>
+
+              <MealPlanFilterBar
+                rooms={rooms}
+                value={mealPlan}
+                onChange={(v) => {
+                  setMealPlan(v);
+                  setRoomsExpanded(false);
+                }}
+              />
 
               {rooms.length === 0 ? (
                 <ResultsEmpty
@@ -1762,7 +1926,7 @@ function RoomsContent() {
               ) : (
                 <>
                   <div className="space-y-4">
-                    {(roomsExpanded ? rooms : rooms.slice(0, ROOMS_INITIAL_LIMIT)).map((room) => (
+                    {(roomsExpanded ? visibleRooms : visibleRooms.slice(0, ROOMS_INITIAL_LIMIT)).map((room) => (
                       <RoomCard
                         key={`${room.recommendationId}-${room.roomId}`}
                         room={room}
@@ -1771,11 +1935,21 @@ function RoomsContent() {
                         onSelect={selectRoom}
                         isSelected={selectedRoom?.recommendationId === room.recommendationId}
                         loadingPrice={pricingLoading && selectedRoom?.recommendationId === room.recommendationId}
+                        breakfastRate={breakfastUpgradeFor(room, breakfastByRoom)}
+                        onAddBreakfast={addBreakfast}
                       />
                     ))}
+                    {visibleRooms.length === 0 && (
+                      <p className="text-sm text-gray-500">
+                        No rooms with this meal plan.{' '}
+                        <button type="button" className="font-semibold text-(--color-links)" onClick={() => setMealPlan('all')}>
+                          Show all rooms
+                        </button>
+                      </p>
+                    )}
                   </div>
 
-                  {rooms.length > ROOMS_INITIAL_LIMIT && (
+                  {visibleRooms.length > ROOMS_INITIAL_LIMIT && (
                     <button
                       type="button"
                       onClick={() => setRoomsExpanded((v) => !v)}
@@ -1783,7 +1957,7 @@ function RoomsContent() {
                     >
                       {roomsExpanded
                         ? 'Show fewer rooms'
-                        : `Show ${rooms.length - ROOMS_INITIAL_LIMIT} more room${rooms.length - ROOMS_INITIAL_LIMIT !== 1 ? 's' : ''}`}
+                        : `Show ${visibleRooms.length - ROOMS_INITIAL_LIMIT} more room${visibleRooms.length - ROOMS_INITIAL_LIMIT !== 1 ? 's' : ''}`}
                       <svg
                         className={`w-4 h-4 transition-transform ${roomsExpanded ? 'rotate-180' : ''}`}
                         fill="none"
