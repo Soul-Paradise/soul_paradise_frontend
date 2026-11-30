@@ -809,7 +809,9 @@ function RoomCard({
                 Add breakfast
                 {breakfastExtra > 0
                   ? ` for ${fmt(breakfastExtra, room.currency)} more`
-                  : ` (${fmt(breakfastRate.totalRate, room.currency)})`}
+                  : breakfastExtra < 0
+                    ? ` and pay ${fmt(-breakfastExtra, room.currency)} less`
+                    : ' at no extra cost'}
               </button>
             )}
 
@@ -1262,20 +1264,26 @@ const MEAL_PLANS: Array<{ key: MealPlanKey; label: string }> = [
 ];
 
 function mealPlanOf(room: Pick<RoomOption, 'boardBasis' | 'boardBasisType'>): MealPlanKey | null {
-  switch ((room.boardBasisType || '').toLowerCase()) {
+  // The test host sends codes ("RoomOnly", "BedAndBreakfast"); live sends
+  // labels ("Room Only", "Room with Breakfast", "Room with Breakfast, Lunch or
+  // Dinner", "Room with Breakfast, Lunch and Dinner"). Compare letters only.
+  switch ((room.boardBasisType || '').toLowerCase().replace(/[^a-z]/g, '')) {
     case 'roomonly': return 'roomOnly';
-    case 'bedandbreakfast': return 'breakfast';
-    case 'halfboard': return 'halfBoard';
-    case 'fullboard': return 'fullBoard';
+    case 'bedandbreakfast':
+    case 'roomwithbreakfast': return 'breakfast';
+    case 'halfboard':
+    case 'roomwithbreakfastlunchordinner': return 'halfBoard';
+    case 'fullboard':
+    case 'roomwithbreakfastlunchanddinner': return 'fullBoard';
     case 'allinclusive': return 'allInclusive';
   }
   // Type "Other": fall back to the supplier's own wording.
   const d = (room.boardBasis || '').toLowerCase();
   if (/all[\s-]*inclusive/.test(d)) return 'allInclusive';
-  if (/full[\s-]*board|\(ap\)|american plan/.test(d)) return 'fullBoard';
-  if (/half[\s-]*board|\(map\)|lunch or dinner|breakfast \+ (lunch|dinner)/.test(d)) return 'halfBoard';
+  if (/full[\s-]*board|\(ap\)|american plan|breakfast,? lunch (and|&) dinner|(?=.*breakfast)(?=.*lunch)(?=.*dinner)/.test(d)) return 'fullBoard';
+  if (/half[\s-]*board|\(map\)|lunch or dinner|lunch\/dinner|breakfast (\+|and|&) +(lunch|dinner)/.test(d)) return 'halfBoard';
   if (/breakfast|\(cp\)|continental plan|\bb&b\b|\bbb\b/.test(d)) return 'breakfast';
-  if (/room[\s-]*only|\(ep\)|european plan|no meals/.test(d)) return 'roomOnly';
+  if (/room[\s-]*only|accommodation only|\(ep\)|european plan|no ?meals?/.test(d)) return 'roomOnly';
   return null;
 }
 
