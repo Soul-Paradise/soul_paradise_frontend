@@ -40,6 +40,20 @@ function renderAmount(amount: FareRuleAmount, currency?: string) {
 
 const hasValue = (a: FareRuleAmount) => a !== null && a !== undefined;
 
+/** Our supplier's own fee row (shown in INR on purpose), not an airline penalty. */
+const isSupplierCharge = (category: string) => /transaction charge/i.test(category);
+
+/**
+ * An airline penalty shown in INR: a number in INR, or text such as "INR 6938".
+ * Benzy sends many international penalties already converted to INR at its own
+ * fixed rate (Emirates/Qatar: USD x 92.50), while the airline charges in its
+ * own currency at the rate of the day. We never convert anything ourselves;
+ * we show the supplier's figure and say what it is.
+ */
+const isInrAirlineFee = (amount: FareRuleAmount, currency?: string) =>
+  (typeof amount === 'number' && amount > 0 && (currency || 'INR').toUpperCase() === 'INR') ||
+  (typeof amount === 'string' && /\bINR\s*\d/i.test(amount));
+
 export const FareRulesAccordion = ({ fareRules }: FareRulesAccordionProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -57,6 +71,16 @@ export const FareRulesAccordion = ({ fareRules }: FareRulesAccordionProps) => {
       !hasValue(c.adultAmount) ||
       (showChild && !hasValue(c.childAmount)) ||
       (showInfant && !hasValue(c.infantAmount)),
+  );
+  const showCurrencyNote = fareRules.some(
+    (r) =>
+      !isSupplierCharge(r.category) &&
+      r.charges.some(
+        (c) =>
+          isInrAirlineFee(c.adultAmount, c.currency) ||
+          isInrAirlineFee(c.childAmount, c.currency) ||
+          isInrAirlineFee(c.infantAmount, c.currency),
+      ),
   );
 
   return (
@@ -155,6 +179,13 @@ export const FareRulesAccordion = ({ fareRules }: FareRulesAccordionProps) => {
           </div>
         ))}
       </div>
+      {showCurrencyNote && (
+        <div className="px-5 py-2.5 bg-amber-50 border-t border-amber-100 text-[11px] text-amber-900">
+          Cancellation and change fees are set by the airline in its own currency (often USD on
+          international flights). Amounts shown in INR are converted by our supplier, so the final
+          charge follows the airline&apos;s exchange rate on the day you cancel or change.
+        </div>
+      )}
       {anyOmitted && (
         <div className="px-5 py-2.5 bg-gray-50 border-t border-gray-100 text-[11px] text-gray-500">
           - the airline has not published an amount for this passenger type.
