@@ -41,8 +41,18 @@ export function safeNextPath(next: string | null | undefined, origin: string): s
   return next;
 }
 
-/** ICICI payment-gateway hosts (prod + UAT), from the backend ICICI_PG_* config. */
-const PAYMENT_HOSTS = ['pgpay.icicibank.com', 'pgpayuat.icicibank.com'];
+/**
+ * ICICI payment-gateway hosts (prod + UAT). We call ICICI on *.icicibank.com,
+ * but since 2026-11 its initiateSale answers with a redirectURI on the RBI
+ * .bank.in domain (https://pgpay.icici.bank.in/pg/api/v2/authRedirect), so
+ * both families must be allowed.
+ */
+const PAYMENT_HOSTS = [
+  'pgpay.icicibank.com',
+  'pgpayuat.icicibank.com',
+  'pgpay.icici.bank.in',
+  'pgpayuat.icici.bank.in',
+];
 
 function extraPaymentHosts(): string[] {
   const raw = process.env.NEXT_PUBLIC_PAYMENT_REDIRECT_HOSTS || '';
