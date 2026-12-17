@@ -3,6 +3,8 @@
 import { AirlineLogo } from '@/components/AirlineLogo';
 import { useAccordion } from '@/lib/accordion';
 import type { SegmentDetail } from '@/lib/flights-api';
+import { elapsedMinutes } from '@/lib/local-time';
+import { ViewerTimeInfo, LocalTimesNote } from './LocalTime';
 
 interface FlightSegmentsProps {
   segments: SegmentDetail[];
@@ -47,20 +49,30 @@ function formatDuration(d: string) {
   return d;
 }
 
+// Each time is local to its own airport, so durations are worked out on the
+// real instants (airport timezones from the backend), not by subtracting
+// clock times across zones.
 function legDuration(first: SegmentDetail, last: SegmentDetail) {
-  const ms =
-    new Date(last.arrivalTime).getTime() - new Date(first.departureTime).getTime();
-  if (!Number.isFinite(ms) || ms <= 0) return '';
-  const totalMin = Math.round(ms / 60000);
+  const totalMin = elapsedMinutes(
+    first.departureTime,
+    first.departureTimezone,
+    last.arrivalTime,
+    last.arrivalTimezone,
+  );
+  if (totalMin === null) return '';
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
 }
 
 function connectionGap(prev: SegmentDetail, next: SegmentDetail) {
-  const ms = new Date(next.departureTime).getTime() - new Date(prev.arrivalTime).getTime();
-  if (!Number.isFinite(ms) || ms <= 0) return '';
-  const totalMin = Math.round(ms / 60000);
+  const totalMin = elapsedMinutes(
+    prev.arrivalTime,
+    prev.arrivalTimezone,
+    next.departureTime,
+    next.departureTimezone,
+  );
+  if (totalMin === null) return '';
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}m`;
@@ -259,6 +271,7 @@ const LegDetailed = ({ segments, label }: LegDetailedProps) => {
               <div className="min-w-0">
                 <div className="text-2xl font-bold text-gray-900 leading-tight">
                   {formatTime(seg.departureTime)}
+                  <ViewerTimeInfo time={seg.departureTime} timezone={seg.departureTimezone} />
                 </div>
                 <div className="text-[12px] text-gray-700 mt-0.5">
                   {formatDate(seg.departureTime)}
@@ -286,6 +299,7 @@ const LegDetailed = ({ segments, label }: LegDetailedProps) => {
               <div className="text-right min-w-0">
                 <div className="text-2xl font-bold text-gray-900 leading-tight">
                   {formatTime(seg.arrivalTime)}
+                  <ViewerTimeInfo time={seg.arrivalTime} timezone={seg.arrivalTimezone} align="right" />
                 </div>
                 <div className="text-[12px] text-gray-700 mt-0.5">
                   {formatDate(seg.arrivalTime)}
@@ -419,8 +433,9 @@ export const FlightSegments = ({ segments }: FlightSegmentsProps) => {
 
       </div>
 
-      {/* View all details toggle */}
-      <div className="flex justify-end mt-3">
+      {/* Local-times note + View all details toggle */}
+      <div className="flex items-center justify-between gap-3 mt-3 flex-wrap">
+        <LocalTimesNote segments={segments} />
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}

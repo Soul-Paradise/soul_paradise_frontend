@@ -179,8 +179,10 @@ export interface SegmentDetail {
   to: string;
   fromName: string;
   toName: string;
-  departureTime: string;
-  arrivalTime: string;
+  departureTime: string; // local time at the departure airport, no zone
+  arrivalTime: string; // local time at the arrival airport, no zone
+  departureTimezone?: string; // IANA zone of `from` ("UTC" when unknown)
+  arrivalTimezone?: string; // IANA zone of `to` ("UTC" when unknown)
   departureTerminal: string;
   arrivalTerminal: string;
   duration: string;
