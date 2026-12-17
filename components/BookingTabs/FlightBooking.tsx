@@ -65,6 +65,13 @@ function defaultTomorrow(): string {
   return toDateStr(d);
 }
 
+/** The day after `dateStr` (YYYY-MM-DD). */
+function nextDay(dateStr: string): string {
+  const d = parseDate(dateStr) ?? new Date();
+  d.setDate(d.getDate() + 1);
+  return toDateStr(d);
+}
+
 export const FlightBooking = () => {
   const router = useRouter();
 
@@ -195,8 +202,15 @@ export const FlightBooking = () => {
     router.push(`/booking/flights?${params.toString()}`);
   };
 
+  // One-way keeps a hidden return date that does not follow the departure;
+  // when the trip becomes a round trip, never let it sit on/before departure.
+  const keepReturnAfterDeparture = () => {
+    setReturnDate((ret) => (!ret || ret <= departDate ? nextDay(departDate) : ret));
+  };
+
   const handleReturnClick = () => {
     if (tripType === 'oneway') {
+      keepReturnAfterDeparture();
       setTripType('roundtrip');
       setDateTab('end');
       setDatePanelOpen(true);
@@ -206,6 +220,7 @@ export const FlightBooking = () => {
   // ── Multi-city ──
 
   const handleTripTypeChange = (value: TripType) => {
+    if (value === 'roundtrip') keepReturnAfterDeparture();
     setTripType(value);
     // Seed the first leg from the single from/to pair the user may have
     // already picked, so switching to multi-city isn't a blank slate.
@@ -462,7 +477,8 @@ export const FlightBooking = () => {
                 value={returnDate}
                 active={datePanelOpen && dateTab === 'end'}
                 disabled={tripType === 'oneway'}
-                emptyText="Book a round trip to save more"
+                addText="Add return"
+                emptyText="Save more on a round trip"
                 onClick={() => { setDateTab('end'); setDatePanelOpen(true); }}
                 onClickWhenEmpty={handleReturnClick}
               />
