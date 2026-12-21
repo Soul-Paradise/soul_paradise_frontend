@@ -39,6 +39,8 @@ import { useRequireAuth } from '@/contexts/AuthContext';
 import { showToast } from '@/lib/toast';
 import { PageHero, IconTile, type Accent } from '@/components/Page';
 import { useSiteImages } from '@/components/SiteImages';
+import { BookButton } from '@/components/Results/ui';
+import { formatPayBy } from '@/lib/hold';
 
 type TabKey = 'flights' | 'hotels' | 'insurance' | 'payments';
 
@@ -68,7 +70,7 @@ function formatMoney(amount: number, currency: string) {
   }
 }
 
-type DisplayStatus = 'Confirmed' | 'Cancelled' | 'Pending' | 'Failed' | 'Refunded';
+type DisplayStatus = 'Confirmed' | 'Cancelled' | 'Pending' | 'Failed' | 'Refunded' | 'On hold' | 'Expired';
 
 /**
  * Our own in-flight states (flights, hotels, insurance): paid, but the
@@ -93,6 +95,9 @@ const FAILED_STATES = new Set(['ticketing_failed', 'booking_failed', 'payment_fa
 // supplier states that aren't final.
 function normalizeStatus(raw: string | null | undefined): DisplayStatus {
   const s = (raw || '').toLowerCase().trim();
+  if (s === 'on_hold') return 'On hold';
+  if (s === 'hold_expired') return 'Expired';
+  if (s === 'hold_released') return 'Cancelled';
   if (s.includes('cancel')) return 'Cancelled';
   if (s.includes('refund')) return 'Refunded';
   if (FAILED_STATES.has(s) || s.includes('fail')) return 'Failed';
@@ -113,6 +118,8 @@ const STATUS_STYLES: Record<DisplayStatus, string> = {
   Pending: 'bg-orange-50 text-(--color-warn)',
   Failed: 'bg-red-50 text-(--color-danger)',
   Refunded: 'bg-blue-50 text-(--color-links)',
+  'On hold': 'bg-orange-50 text-(--color-warn)',
+  Expired: 'bg-gray-100 text-(--color-inactive)',
 };
 
 /** One download button for a booking document, with its own spinner and error toast. */
@@ -622,7 +629,10 @@ function FlightCard({ booking }: { booking: FlightBookingSummary }) {
       : `Booking ${booking.bookingId}`;
   // The e-ticket exists once the airline ticketed the booking (also kept after a cancel).
   const status = normalizeStatus(booking.status);
-  const hasTicket = !!booking.transactionId && (status === 'Confirmed' || status === 'Cancelled');
+  const hasTicket =
+    !!booking.transactionId &&
+    booking.status !== 'HOLD_RELEASED' &&
+    (status === 'Confirmed' || status === 'Cancelled');
   return (
     <CardShell tab="flights">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -656,6 +666,17 @@ function FlightCard({ booking }: { booking: FlightBookingSummary }) {
       </div>
       {normalizeStatus(booking.status) === 'Failed' && (
         <p className="mt-3 text-sm text-(--color-danger)">{FAILED_NOTE}</p>
+      )}
+      {(status === 'On hold' || booking.status === 'HOLDING') && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-(--color-tertiary-button) pt-3">
+          <p className="text-sm text-(--color-inactive)">
+            {booking.payBy ? `Not paid yet. Pay by ${formatPayBy(booking.payBy)}.` : 'Waiting for the airline to confirm the hold.'}
+          </p>
+          <BookButton href={`/booking/flights/hold/${encodeURIComponent(booking.bookingId)}`}>View and pay</BookButton>
+        </div>
+      )}
+      {status === 'Expired' && (
+        <p className="mt-3 text-sm text-(--color-inactive)">This hold was not paid for in time. You were not charged.</p>
       )}
       {hasTicket && (
         <div className="mt-4 flex flex-wrap justify-end gap-3 border-t border-(--color-tertiary-button) pt-3">

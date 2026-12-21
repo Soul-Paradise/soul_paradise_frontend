@@ -2,6 +2,7 @@
 
 import { moneyDigits } from '@/lib/money';
 import type {
+  PersonFare,
   SSROption,
   SSRSelection,
   PromoValidationResult,
@@ -11,6 +12,7 @@ import { PromoCodeSection } from './PromoCodeSection';
 
 interface BookingSummaryProps {
   totalFare: { gross: number; net?: number; currency: string };
+  personFares?: PersonFare[];
   passengerCounts: { adults: number; children: number; infants: number };
   selectedSSR: SSRSelection[];
   allSSROptions: SSROption[];
@@ -20,6 +22,8 @@ interface BookingSummaryProps {
   onSubmit: () => void;
   currentStep: number;
   totalSteps: number;
+  /** Holding the fare: same steps, but nothing is paid at the end. */
+  holdMode?: boolean;
 }
 
 function formatCurrency(amount: number, currency: string) {
@@ -30,8 +34,40 @@ function formatCurrency(amount: number, currency: string) {
   }).format(amount);
 }
 
+const PERSON_LABEL = { ADT: 'Adult', CHD: 'Child', INF: 'Infant' } as const;
+
+/** The Net Fare split by passenger type: "Adult (2 × ₹5,500)   ₹11,000". */
+function PersonLines({
+  fares,
+  currency,
+}: {
+  fares: PersonFare[];
+  currency: string;
+}) {
+  if (!fares.length) return null;
+  return (
+    <ul className="space-y-1 pl-3">
+      {fares.map((f) => {
+        const each = Math.round((f.net / f.count) * 100) / 100;
+        // "2 × each" only when it is exact to the paisa.
+        const exact = Math.round(each * 100) * f.count === Math.round(f.net * 100);
+        return (
+          <li key={f.type} className="flex justify-between gap-3 text-xs text-gray-500">
+            <span>
+              {PERSON_LABEL[f.type]} (
+              {exact ? `${f.count} × ${formatCurrency(each, currency)}` : f.count})
+            </span>
+            <span>{formatCurrency(f.net, currency)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export const BookingSummary = ({
   totalFare,
+  personFares = [],
   passengerCounts,
   selectedSSR,
   allSSROptions,
@@ -41,6 +77,7 @@ export const BookingSummary = ({
   onSubmit,
   currentStep,
   totalSteps,
+  holdMode = false,
 }: BookingSummaryProps) => {
   const totalTravellers =
     passengerCounts.adults + passengerCounts.children + passengerCounts.infants;
@@ -90,7 +127,7 @@ export const BookingSummary = ({
   const grandTotal = Math.max(0, totalFare.gross + ssrTotal - promoDiscount);
 
   return (
-    <div className="bg-white rounded-2xl border border-(--color-tertiary-button) shadow-sm overflow-hidden sticky top-4">
+    <div className="bg-white rounded-2xl border border-(--color-tertiary-button) shadow-sm overflow-hidden">
       {/* Fare Details Header */}
       <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
         <h2 className="text-base font-bold text-(--color-foreground)">
@@ -101,7 +138,7 @@ export const BookingSummary = ({
         </span>
       </div>
 
-      <div className="p-4 sm:p-5 space-y-2.5">
+      <div className="p-5 space-y-2.5">
         {totalFare.net !== undefined && (
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Net Fare</span>
@@ -109,6 +146,9 @@ export const BookingSummary = ({
               {formatCurrency(totalFare.net, totalFare.currency)}
             </span>
           </div>
+        )}
+        {totalFare.net !== undefined && (
+          <PersonLines fares={personFares} currency={totalFare.currency} />
         )}
         <div className="flex justify-between text-sm">
           <span className="text-gray-900 font-medium">Gross Fare</span>
@@ -143,7 +183,7 @@ export const BookingSummary = ({
         )}
 
         {/* Total */}
-        <div className="pt-3 border-t border-gray-200 flex justify-between">
+        <div className="pt-3 border-t border-gray-200 flex items-baseline justify-between">
           <span className="text-sm font-semibold text-gray-900">
             Total Amount
           </span>
@@ -167,13 +207,15 @@ export const BookingSummary = ({
             <div className="mt-3">
               <BookButton onClick={onSubmit} disabled={isSubmitting} block>
                 {isSubmitting
-                  ? 'Processing...'
-                  : `Confirm & Pay ${formatCurrency(grandTotal, totalFare.currency)}`}
+                  ? holdMode ? 'Holding your seats…' : 'Processing...'
+                  : holdMode ? 'Hold This Fare' : `Confirm & Pay ${formatCurrency(grandTotal, totalFare.currency)}`}
               </BookButton>
             </div>
 
             <p className="text-[10px] text-(--color-inactive) text-center">
-              By clicking Confirm & Pay, you agree to the fare rules and terms of service.
+              {holdMode
+                ? 'You pay nothing now. By clicking Hold This Fare, you agree to the fare rules and terms of service.'
+                : 'By clicking Confirm & Pay, you agree to the fare rules and terms of service.'}
             </p>
           </>
         )}

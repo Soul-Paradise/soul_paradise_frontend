@@ -17,6 +17,8 @@ export interface FlightBookingSummary {
   departureDate: string;
   airline: string | null;
   passengerCount: number;
+  /** On hold only: last moment a payment can be started (ISO). */
+  payBy?: string;
   contactEmail: string | null;
   contactMobile: string | null;
   createdAt: string;
