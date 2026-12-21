@@ -125,10 +125,10 @@ function Channels({
               key={c.title}
               href={target.href}
               {...(target.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="group flex flex-col rounded-2xl bg-(--color-peace) p-5 shadow-xl ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+              className="group flex flex-col rounded-2xl bg-(--color-peace) p-5 shadow-xl ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:shadow-2xl"
             >
               {c.kind === 'whatsapp' ? (
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md transition-transform duration-300">
                   <WhatsAppIcon className="h-6 w-6" />
                 </span>
               ) : (
@@ -326,7 +326,7 @@ function ContactForm({ content, wide }: { content: NonNullable<ContactSections['
             </>
           ) : (
             <>
-              <Send className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <Send className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
               {content.submitLabel}
             </>
           )}
@@ -350,7 +350,7 @@ function OfficeHours({ content, contact }: { content: NonNullable<ContactSection
         {status && (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              isOpen ? 'bg-(--color-success)/15 text-(--color-success)' : 'bg-(--color-danger)/10 text-(--color-danger)'
+              isOpen ? 'bg-(--color-success-tint) text-(--color-success)' : 'bg-(--color-danger-tint) text-(--color-danger)'
             }`}
           >
             <span className="relative flex h-2 w-2">
@@ -368,7 +368,7 @@ function OfficeHours({ content, contact }: { content: NonNullable<ContactSection
           return (
             <li
               key={row.label}
-              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm ${isToday ? 'bg-(--color-links)/10 font-semibold' : ''}`}
+              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm ${isToday ? 'bg-(--color-primary-tint) font-semibold' : ''}`}
             >
               <span className="text-(--color-foreground)">
                 {row.label}
@@ -386,8 +386,7 @@ function OfficeHours({ content, contact }: { content: NonNullable<ContactSection
 
 function Urgent({ content, contact }: { content: NonNullable<ContactSections['urgent']>; contact: ContactContent }) {
   return (
-    <div className="relative flex-1 overflow-hidden rounded-2xl bg-gradient-to-br from-(--color-ink-soft) to-(--color-ink) p-6 text-white shadow-lg">
-      <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+    <div className="relative flex-1 overflow-hidden rounded-2xl bg-(--color-ink) p-6 text-white shadow-lg">
       <Zap className="relative h-7 w-7 text-amber-300" />
       <h3 className="relative mt-3 text-lg font-bold">{content.title}</h3>
       <p className="relative mt-2 text-sm leading-relaxed text-white/80">{content.text}</p>
@@ -396,14 +395,14 @@ function Urgent({ content, contact }: { content: NonNullable<ContactSections['ur
           href={waLink(contact.whatsappNumber)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-(--color-primary-button) transition hover:-translate-y-0.5 hover:shadow-lg"
+          className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-(--color-primary-button) transition hover:shadow-lg"
         >
           <WhatsAppIcon className="h-4 w-4 text-emerald-600" />
           {content.whatsappLabel}
         </a>
         <a
           href={`tel:${contact.salesPhone}`}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-(--color-ink-raised)"
         >
           <Phone className="h-4 w-4" />
           {content.callLabel}

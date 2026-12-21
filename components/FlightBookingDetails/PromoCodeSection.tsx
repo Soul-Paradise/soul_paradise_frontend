@@ -160,7 +160,7 @@ export const PromoCodeSection = ({
               type="button"
               onClick={() => handleApplyCode(manualCode)}
               disabled={isValidating || !manualCode.trim()}
-              className="px-4 py-2 text-sm font-medium bg-(--color-links) text-white rounded-md hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium bg-(--color-links) text-white rounded-md hover:bg-(--color-secondary-button) transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isValidating ? '...' : 'Apply'}
             </button>

@@ -99,7 +99,7 @@ export const Navbar = ({ items, className = '' }: NavbarProps) => {
             <div className="shrink-0">
               <Link
                 href="/"
-                className="flex items-center transition-transform duration-200 hover:scale-105"
+                className="flex items-center transition-transform duration-200"
                 aria-label="Soul Paradise Home"
               >
                 <BrandLogo className="h-15 w-auto" />
@@ -121,7 +121,7 @@ export const Navbar = ({ items, className = '' }: NavbarProps) => {
                     ${
                       isActive
                         ? 'font-bold text-(--color-links) bg-(--color-primary-tint)'
-                        : 'font-semibold text-(--color-inactive) hover:text-(--color-links) hover:bg-(--color-primary-tint)/60'
+                        : 'font-semibold text-(--color-inactive) hover:text-(--color-links) hover:bg-(--color-primary-tint)'
                     }
                   `}
                   aria-current={isActive ? 'page' : undefined}
@@ -145,7 +145,7 @@ export const Navbar = ({ items, className = '' }: NavbarProps) => {
                     text-sm font-semibold
                     border border-(--color-tertiary-button)
                     text-(--color-foreground) hover:text-(--color-links)
-                    hover:border-(--color-links) hover:bg-(--color-primary-tint)/60
+                    hover:border-(--color-links) hover:bg-(--color-primary-tint)
                     bg-transparent
                     transition-colors duration-200
                   "
@@ -158,8 +158,8 @@ export const Navbar = ({ items, className = '' }: NavbarProps) => {
                     px-4 py-2 rounded-lg
                     text-sm font-semibold
                     bg-(--color-primary-button) text-(--color-peace)
-                    hover:bg-(--color-secondary-button) hover:-translate-y-px
-                    shadow-sm shadow-blue-600/25 hover:shadow-md hover:shadow-blue-600/30
+                    hover:bg-(--color-secondary-button)
+                    shadow-sm hover:shadow-md
                     transition-all duration-200
                   "
                 >
@@ -192,8 +192,8 @@ export const Navbar = ({ items, className = '' }: NavbarProps) => {
                     px-3 py-1.5 rounded-lg
                     text-sm font-semibold
                     bg-(--color-primary-button) text-(--color-peace)
-                    hover:bg-(--color-secondary-button) hover:-translate-y-px
-                    shadow-sm shadow-blue-600/25 hover:shadow-md hover:shadow-blue-600/30
+                    hover:bg-(--color-secondary-button)
+                    shadow-sm hover:shadow-md
                     transition-all duration-200
                   "
                 >
@@ -208,9 +208,9 @@ export const Navbar = ({ items, className = '' }: NavbarProps) => {
       {/* Mobile Menu Backdrop & Menu */}
       {isMobileMenuOpen && (
         <>
-          {/* Backdrop with blur effect - starts below navbar */}
+          {/* Dimmed backdrop - starts below navbar */}
           <div
-            className="fixed top-[calc(4rem+var(--staging-h))] left-0 right-0 bottom-0 bg-black/1 backdrop-blur-sm md:hidden z-40"
+            className="fixed top-[calc(4rem+var(--staging-h))] left-0 right-0 bottom-0 bg-black/30 md:hidden z-40"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
           />

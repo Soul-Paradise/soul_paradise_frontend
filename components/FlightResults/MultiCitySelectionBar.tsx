@@ -31,7 +31,7 @@ export const MultiCitySelectionBar = ({
   const netTotal = selected.reduce((sum, f) => sum + (f?.netPrice ?? f?.grossFare ?? 0), 0);
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--color-tertiary-button) shadow-[0_-8px_24px_rgba(14,34,56,0.08)]">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--color-tertiary-button)">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div className="flex-1 flex items-center gap-2 overflow-x-auto min-w-0">
           {legs.map((leg, i) => (

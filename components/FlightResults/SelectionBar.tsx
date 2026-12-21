@@ -174,7 +174,7 @@ export const SelectionBar = ({
   const canHold = !!selectedOnward?.holdMinutes && !!selectedReturn?.holdMinutes;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--color-tertiary-button) shadow-[0_-8px_24px_rgba(14,34,56,0.08)]">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--color-tertiary-button)">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
           <FlightPane flight={selectedOnward} label="Onward" currency={currency} />

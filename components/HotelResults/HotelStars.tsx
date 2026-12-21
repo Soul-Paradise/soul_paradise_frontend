@@ -22,7 +22,7 @@ export default function HotelStars({
   size?: 'xs' | 'sm' | 'md';
   fallback?: React.ReactNode;
 }) {
-  const gradientId = `star-half-${useId().replace(/:/g, '')}`;
+  const clipId = `star-half-${useId().replace(/:/g, '')}`;
   const value = roundRating(rating);
   if (value <= 0) return <>{fallback}</>;
 
@@ -39,13 +39,11 @@ export default function HotelStars({
       ))}
       {half && (
         <svg className={px} viewBox="0 0 20 20" aria-hidden="true">
-          <defs>
-            <linearGradient id={gradientId}>
-              <stop offset="50%" stopColor="#facc15" />
-              <stop offset="50%" stopColor="#d1d5db" />
-            </linearGradient>
-          </defs>
-          <path d={STAR_PATH} fill={`url(#${gradientId})`} />
+          <path d={STAR_PATH} className="fill-gray-300" />
+          <path d={STAR_PATH} className="fill-yellow-400" clipPath={`url(#${clipId})`} />
+          <clipPath id={clipId}>
+            <rect width="10" height="20" />
+          </clipPath>
         </svg>
       )}
       {Array.from({ length: empty }).map((_, i) => (
