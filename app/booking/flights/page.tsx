@@ -153,13 +153,14 @@ function FlightSearchResults() {
     }
   }, [isRoundTrip, onwardPage, returnPage, selectedOnward, selectedReturn]);
 
-  const handleBookRoundTrip = useCallback(() => {
+  const handleBookRoundTrip = useCallback((hold = false) => {
     if (!selectedOnward || !selectedReturn || !results) return;
     const params = new URLSearchParams({
       tui: results.tui,
       index: selectedOnward.index,
       returnIndex: selectedReturn.index,
       tripType,
+      ...(hold ? { mode: 'hold' } : {}),
     });
     router.push(`/booking/flights/details?${params.toString()}`);
   }, [selectedOnward, selectedReturn, results, tripType, router]);
@@ -461,7 +462,8 @@ function FlightSearchResults() {
           selectedOnward={selectedOnward}
           selectedReturn={selectedReturn}
           currency={results?.currency || 'INR'}
-          onBook={handleBookRoundTrip}
+          onBook={() => handleBookRoundTrip()}
+          onHold={() => handleBookRoundTrip(true)}
         />
       )}
       {isRoundTrip && <div className="h-24" />}

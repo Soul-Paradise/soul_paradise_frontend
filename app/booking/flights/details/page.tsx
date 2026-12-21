@@ -5,6 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import {
   priceAndGetDetails,
   createBooking,
+  placeHold,
+  type BookingRequest,
   type FlightPricingResponse,
   type TravellerInfo,
   type ContactInfo,
@@ -13,7 +15,15 @@ import {
   type PromoValidationResult,
 } from '@/lib/flights-api';
 import { AlertTriangle } from 'lucide-react';
-import { BookButton, ResultsEmpty, ResultsLoader, StepHeader, StepState } from '@/components/Results/ui';
+import {
+  BookButton,
+  ResultsEmpty,
+  ResultsLoader,
+  SecondaryButton,
+  STEP_CARD,
+  StepHeader,
+  StepState,
+} from '@/components/Results/ui';
 import { useAuth, useRequireAuth } from '@/contexts/AuthContext';
 import { FlightSegments } from '@/components/FlightBookingDetails/FlightSegments';
 import { FareRulesAccordion } from '@/components/FlightBookingDetails/FareRulesAccordion';
@@ -24,6 +34,7 @@ import { ContactInfoForm, validateGst } from '@/components/FlightBookingDetails/
 import { BookingSummary } from '@/components/FlightBookingDetails/BookingSummary';
 import { BookingWizardStepper } from '@/components/FlightBookingDetails/BookingWizardStepper';
 import { redirectToPayment } from '@/lib/safe-redirect';
+import { formatHoldLength } from '@/lib/hold';
 import { FareChangeNotice } from '@/components/FlightBookingDetails/FareChangeNotice';
 
 const WIZARD_STEPS = [
@@ -71,6 +82,8 @@ function FlightDetailsContent() {
     | 'oneway'
     | 'roundtrip';
 
+  const holdRequested = searchParams.get('mode') === 'hold';
+
   const [pricing, setPricing] = useState<FlightPricingResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -103,6 +116,8 @@ function FlightDetailsContent() {
   const [selectedSeats, setSelectedSeats] = useState<SSRSelection[]>([]);
   const [appliedPromo, setAppliedPromo] =
     useState<PromoValidationResult | null>(null);
+
+  const [isHolding, setIsHolding] = useState(false);
 
   const pricingLoadedRef = useRef(false);
 
@@ -269,7 +284,7 @@ function FlightDetailsContent() {
     }
   };
 
-  const handleSubmit = async () => {
+  const submit = async (holding: boolean) => {
     // Re-validate everything before submitting
     const validationError = validateTravellerForms();
     if (validationError) {
@@ -288,6 +303,7 @@ function FlightDetailsContent() {
     if (!pricing) return;
 
     setIsSubmitting(true);
+    setIsHolding(holding);
     setBookingError('');
 
     try {
@@ -316,7 +332,7 @@ function FlightDetailsContent() {
         pricing.totalFare.gross + ssrTotal - promoDiscount,
       );
 
-      const result = await createBooking({
+      const request: BookingRequest = {
         tui: pricing.tui,
         payableAmount,
         promoCode: appliedPromo?.valid ? appliedPromo.code : undefined,
@@ -334,7 +350,15 @@ function FlightDetailsContent() {
           departureDate: pricing.segments[0]?.departureTime || '',
           airline: pricing.segments[0]?.airline || '',
         },
-      });
+      };
+
+      if (holding) {
+        const held = await placeHold(request);
+        // Replace: this fare is used up, so Back must not return to it.
+        router.replace(`/booking/flights/hold/${encodeURIComponent(held.bookingId)}`);
+        return;
+      }
+      const result = await createBooking(request);
 
       // Hand off to the ICICI payment gateway. The ticket is issued by the
       // backend only after payment succeeds; the gateway will redirect the
@@ -343,12 +367,18 @@ function FlightDetailsContent() {
     } catch (err: any) {
       setBookingError(err.message || 'Booking failed. Please try again.');
       setIsSubmitting(false);
+      setIsHolding(false);
     }
   };
+  // "Hold Fare" on the results page: the same steps, ending in a hold. The
+  // priced fare decides; if it can't be held any more this is a normal booking.
+  const holdMode = holdRequested && !!pricing?.hold;
+  const handleSubmit = () => submit(holdMode);
 
   // Shared sidebar props
   const sidebarProps = {
     totalFare: pricing?.totalFare || { gross: 0, currency: 'INR' },
+    personFares: pricing?.personFares,
     passengerCounts: pricing?.passengerCounts || {
       adults: 0,
       children: 0,
@@ -362,6 +392,7 @@ function FlightDetailsContent() {
     onSubmit: handleSubmit,
     currentStep,
     totalSteps: WIZARD_STEPS.length,
+    holdMode,
   };
 
   // Loading state
@@ -399,7 +430,7 @@ function FlightDetailsContent() {
   return (
     <main className="min-h-screen bg-(--color-background)">
       <StepHeader
-        title="Complete Your Booking"
+        title={holdMode ? 'Hold This Fare' : 'Complete Your Booking'}
         subtitle={first ? `${tripType === 'roundtrip' ? `${first.from} · Round trip` : `${first.from} → ${last.to}`} · ${formatStepDate(first.departureTime)}` : undefined}
         onBack={() => router.back()}
       />
@@ -417,6 +448,21 @@ function FlightDetailsContent() {
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Main Content */}
           <div className="flex-1 space-y-6">
+            {holdRequested && (
+              <div
+                role="status"
+                className={`rounded-lg border px-4 py-3 text-sm ${
+                  holdMode
+                    ? 'border-blue-200 bg-blue-50 text-blue-900'
+                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                }`}
+              >
+                {pricing.hold
+                  ? `Fill in the details to hold this fare for ${formatHoldLength(pricing.hold.minutes)}. You pay nothing now.`
+                  : 'The airline no longer allows this fare to be held. You can still book it and pay now.'}
+              </div>
+            )}
+
             {/* Airline repriced since search (Benzy GetSPricer Code 1500) */}
             {pricing.fareChanged && (
               <FareChangeNotice
@@ -583,6 +629,24 @@ function FlightDetailsContent() {
               </div>
             )}
 
+            {/* Hold without paying (only when the airline allows it for this fare) */}
+            {pricing.hold && !holdMode && currentStep === WIZARD_STEPS.length - 1 && (
+              <section className={`${STEP_CARD} flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between`}>
+                <div>
+                  <h3 className="text-sm font-bold text-(--color-foreground)">Not ready to pay?</h3>
+                  <p className="mt-1 text-sm text-(--color-inactive)">
+                    {`Hold this fare for ${formatHoldLength(pricing.hold.minutes)} and pay later. You pay nothing now.`}
+                  </p>
+                </div>
+                <SecondaryButton
+                  onClick={() => void submit(true)}
+                  disabled={isSubmitting}
+                >
+                  {isHolding ? 'Holding your seats…' : 'Hold this fare'}
+                </SecondaryButton>
+              </section>
+            )}
+
             {/* Navigation Buttons */}
             <div className="flex justify-between items-center pt-2">
               {currentStep > 0 ? (
@@ -601,7 +665,9 @@ function FlightDetailsContent() {
                 <BookButton onClick={handleContinue}>Continue</BookButton>
               ) : (
                 <BookButton onClick={handleSubmit} disabled={isSubmitting}>
-                  {isSubmitting ? 'Processing...' : 'Confirm & Pay'}
+                  {holdMode
+                    ? isSubmitting ? 'Holding your seats…' : 'Hold This Fare'
+                    : isSubmitting ? 'Processing...' : 'Confirm & Pay'}
                 </BookButton>
               )}
             </div>
