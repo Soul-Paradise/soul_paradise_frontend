@@ -63,8 +63,23 @@ function extraPaymentHosts(): string[] {
 }
 
 /**
+ * Local development only: the backend's own test payment page
+ * (PAYMENT_MODE=mock) on this machine. NODE_ENV is fixed at build time, so a
+ * production build never allows it.
+ */
+function isLocalMockPayment(u: URL): boolean {
+  return (
+    process.env.NODE_ENV === 'development' &&
+    u.protocol === 'http:' &&
+    (u.hostname === 'localhost' || u.hostname === '127.0.0.1') &&
+    /^\/api\/v1\/payments\/mock\/[A-Za-z0-9]{1,20}$/.test(u.pathname)
+  );
+}
+
+/**
  * True when `url` is an https URL on the payment gateway allowlist, or a URL
- * on our own origin (e.g. the insurance mock-payment result page).
+ * on our own origin (e.g. the insurance mock-payment result page), or in local
+ * development the backend's mock payment page.
  */
 export function isAllowedPaymentRedirect(url: string | null | undefined, ownOrigin: string): boolean {
   if (!url || typeof url !== 'string') return false;
@@ -76,6 +91,7 @@ export function isAllowedPaymentRedirect(url: string | null | undefined, ownOrig
   }
   if (u.username || u.password) return false;
   if (u.origin === ownOrigin) return true;
+  if (isLocalMockPayment(u)) return true;
   if (u.protocol !== 'https:') return false;
   const host = u.hostname.toLowerCase();
   return [...PAYMENT_HOSTS, ...extraPaymentHosts()].includes(host);

@@ -1,17 +1,16 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import type {
   SSROption,
   SSRSelection,
-  FareBreakdownItem,
   PromoValidationResult,
 } from '@/lib/flights-api';
 import { BookButton } from '@/components/Results/ui';
 import { PromoCodeSection } from './PromoCodeSection';
 
 interface BookingSummaryProps {
-  fareBreakdown: FareBreakdownItem[];
-  totalFare: { gross: number; currency: string };
+  totalFare: { gross: number; net?: number; currency: string };
   passengerCounts: { adults: number; children: number; infants: number };
   selectedSSR: SSRSelection[];
   allSSROptions: SSROption[];
@@ -27,12 +26,11 @@ function formatCurrency(amount: number, currency: string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
 export const BookingSummary = ({
-  fareBreakdown,
   totalFare,
   passengerCounts,
   selectedSSR,
@@ -47,20 +45,8 @@ export const BookingSummary = ({
   const totalTravellers =
     passengerCounts.adults + passengerCounts.children + passengerCounts.infants;
 
-  // Aggregate each per-passenger breakdown line across the whole party
-  // (per-pax amount × count for each type) so the rows sum exactly to the fare
-  // total for any passenger mix - not just a single traveller.
-  const aggregate = (item: FareBreakdownItem) =>
-    item.adultAmount * passengerCounts.adults +
-    item.childAmount * passengerCounts.children +
-    item.infantAmount * passengerCounts.infants;
-
-  // The backend sends a single all-inclusive ticket line - taxes, GST and
-  // service charges are folded into it and are never itemised for the customer.
-  const fareLines = fareBreakdown
-    .map((item) => ({ label: item.label, amount: aggregate(item) }))
-    .filter((line) => line.amount > 0);
-  const fareLinesTotal = fareLines.reduce((sum, line) => sum + line.amount, 0);
+  // Only two fare figures are shown: Net (for reference) and Gross (what is
+  // paid). Both are all-inclusive - taxes and charges are never itemised.
 
   // Resolve each selection to its option. Match on BOTH fuid and id: multi-city
   // (and round-trip) legs can share an ssrId across segments, so an id-only
@@ -100,9 +86,8 @@ export const BookingSummary = ({
   // Promo discount
   const promoDiscount = appliedPromo?.valid ? appliedPromo.discountAmount : 0;
 
-  // Grand total - derived from the visible lines so the breakdown always
-  // reconciles with the Total Amount shown to (and paid by) the customer.
-  const grandTotal = fareLinesTotal + ssrTotal - promoDiscount;
+  // Gross fare + extras - coupon: the amount the customer pays.
+  const grandTotal = Math.max(0, totalFare.gross + ssrTotal - promoDiscount);
 
   return (
     <div className="bg-white rounded-2xl border border-(--color-tertiary-button) shadow-sm overflow-hidden sticky top-4">
@@ -117,15 +102,20 @@ export const BookingSummary = ({
       </div>
 
       <div className="p-4 sm:p-5 space-y-2.5">
-        {/* All-inclusive ticket fare - never split into taxes or charges */}
-        {fareLines.map((line) => (
-          <div key={line.label} className="flex justify-between text-sm">
-            <span className="text-gray-600">{line.label}</span>
-            <span className="text-gray-900 font-medium">
-              {formatCurrency(line.amount, totalFare.currency)}
+        {totalFare.net !== undefined && (
+          <div className="flex justify-between text-sm">
+            <span className="text-gray-500">Net Fare</span>
+            <span className="text-gray-500">
+              {formatCurrency(totalFare.net, totalFare.currency)}
             </span>
           </div>
-        ))}
+        )}
+        <div className="flex justify-between text-sm">
+          <span className="text-gray-900 font-medium">Gross Fare</span>
+          <span className="text-gray-900 font-medium">
+            {formatCurrency(totalFare.gross, totalFare.currency)}
+          </span>
+        </div>
 
         {/* Optional extras the customer selected, one line per category */}
         {addOnLines.map((line) => (

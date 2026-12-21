@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -60,7 +61,7 @@ function formatMoney(amount: number, currency: string) {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: currency || 'INR',
-      maximumFractionDigits: 0,
+      ...moneyDigits(amount),
     }).format(amount);
   } catch {
     return `${currency} ${amount}`;

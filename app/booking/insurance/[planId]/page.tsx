@@ -14,7 +14,7 @@ import {
   type InsurancePlan,
 } from '@/lib/insurance-api';
 import { ErrorCard, ProviderLogo, Spinner, TripSummaryBar } from '@/components/Insurance/shared';
-import { BookButton } from '@/components/Results/ui';
+import { BookButton, GrossNetPrice } from '@/components/Results/ui';
 
 const BENEFITS_PREVIEW = 8;
 
@@ -84,7 +84,12 @@ function PlanDetails() {
               </div>
             </div>
             <div className="sm:text-right shrink-0">
-              <p className="text-3xl font-bold text-gray-900">{formatInr(plan.price)}</p>
+              <GrossNetPrice
+                className="text-3xl"
+                netLabel="Net Price"
+                gross={formatInr(plan.price)}
+                net={plan.netPrice === undefined ? undefined : formatInr(plan.netPrice)}
+              />
               <p className="text-xs text-gray-500">Total for {search.travellers.length} traveller{search.travellers.length === 1 ? '' : 's'}</p>
             </div>
           </div>
@@ -213,7 +218,12 @@ function PlanDetails() {
       <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-(--color-tertiary-button) shadow-[0_-8px_24px_rgba(14,34,56,0.08)] z-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xl font-bold text-gray-900">{formatInr(plan.price)}</p>
+            <GrossNetPrice
+                className="text-xl"
+                netLabel="Net Price"
+                gross={formatInr(plan.price)}
+                net={plan.netPrice === undefined ? undefined : formatInr(plan.netPrice)}
+              />
             <p className="text-xs text-gray-500">Total, all-inclusive</p>
           </div>
           <BookButton href={bookHref}>Continue</BookButton>

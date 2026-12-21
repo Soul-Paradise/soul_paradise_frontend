@@ -1,7 +1,8 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import type { FlightResult } from '@/lib/flights-api';
-import { BookButton } from '@/components/Results/ui';
+import { BookButton, GrossNetPrice } from '@/components/Results/ui';
 
 interface SelectionBarProps {
   selectedOnward: FlightResult | null;
@@ -35,7 +36,7 @@ function formatCurrency(amount: number, currency: string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -144,9 +145,11 @@ const FlightPane = ({ flight, label, currency }: PaneProps) => {
 
         {/* Price */}
         <div className="text-right flex-shrink-0">
-          <div className="text-base font-bold text-(--color-foreground) leading-tight">
-            {formatCurrency(flight.grossFare, currency)}
-          </div>
+          <GrossNetPrice
+            className="text-base"
+            gross={formatCurrency(flight.grossFare, currency)}
+            net={flight.netPrice === undefined ? undefined : formatCurrency(flight.netPrice, currency)}
+          />
         </div>
       </div>
     </div>
@@ -159,8 +162,11 @@ export const SelectionBar = ({
   currency,
   onBook,
 }: SelectionBarProps) => {
-  const total =
+  const grossTotal =
     (selectedOnward?.grossFare || 0) + (selectedReturn?.grossFare || 0);
+  const netTotal =
+    (selectedOnward?.netPrice ?? selectedOnward?.grossFare ?? 0) +
+    (selectedReturn?.netPrice ?? selectedReturn?.grossFare ?? 0);
   const canBook = !!selectedOnward && !!selectedReturn;
 
   return (
@@ -175,9 +181,15 @@ export const SelectionBar = ({
             <div className="text-[10px] uppercase tracking-wide text-gray-500 leading-tight">
               Total
             </div>
-            <div className="text-xl font-bold text-(--color-foreground) leading-tight">
-              {canBook ? formatCurrency(total, currency) : '-'}
-            </div>
+            {canBook ? (
+              <GrossNetPrice
+                className="text-xl"
+                gross={formatCurrency(grossTotal, currency)}
+                net={formatCurrency(netTotal, currency)}
+              />
+            ) : (
+              <div className="text-xl font-bold text-(--color-foreground) leading-tight">-</div>
+            )}
           </div>
           <div className="flex flex-col items-center gap-1">
             <BookButton onClick={onBook} disabled={!canBook}>

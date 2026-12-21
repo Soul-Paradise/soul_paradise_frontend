@@ -1,3 +1,4 @@
+import { moneyDigits } from './money';
 import { authFetch } from './api';
 import type { ResultPage } from './results-api';
 
@@ -60,8 +61,10 @@ export interface InsuranceQuote {
   planName: string;
   category: string;
   coverage: Coverage;
-  /** All-inclusive INR price. */
+  /** What the customer pays, all-inclusive, in INR. */
   price: number;
+  /** Net Price, shown for reference. */
+  netPrice?: number;
   highlights: string[];
   specialHighlights: string[];
   policyWordingURL: string;
@@ -299,7 +302,7 @@ export function travellerLabel(travellers: Array<{ relation: Relation }>, index:
 }
 
 export function formatInr(amount: number): string {
-  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
+  return `₹${amount.toLocaleString('en-IN', moneyDigits(amount))}`;
 }
 
 /** Foreign sums insured use international grouping (USD 100,000, not 1,00,000). */

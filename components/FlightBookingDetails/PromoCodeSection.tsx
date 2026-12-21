@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits, roundPaise } from '@/lib/money';
 import { useEffect, useState, useCallback } from 'react';
 import { useAccordion } from '@/lib/accordion';
 import {
@@ -21,7 +22,7 @@ function formatCurrency(amount: number, currency: string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -84,7 +85,7 @@ export const PromoCodeSection = ({
 
   const estimateSavings = (promo: PromoCodeListItem): string => {
     if (promo.discountType === 'PERCENTAGE') {
-      let discount = Math.round(totalAmount * (promo.discountValue / 100));
+      let discount = roundPaise((totalAmount * promo.discountValue) / 100);
       if (promo.maxDiscount) discount = Math.min(discount, promo.maxDiscount);
       return formatCurrency(discount, currency);
     }

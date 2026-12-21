@@ -534,6 +534,13 @@ function BookingForm({ search, plan, tui }: { search: InsuranceSearch; plan: Ins
               <dd className="font-medium text-gray-800">{travellers.length}</dd>
             </div>
           </dl>
+          {/* A re-priced plan (setPrice) has no matching net, so it is hidden. */}
+          {plan.netPrice !== undefined && price === plan.price && (
+            <div className="mt-4 pt-4 border-t border-gray-100 flex items-baseline justify-between text-sm text-gray-500">
+              <span>Net Price</span>
+              <span>{formatInr(plan.netPrice)}</span>
+            </div>
+          )}
           <div className="mt-4 pt-4 border-t border-gray-100 flex items-baseline justify-between">
             <span className="text-sm font-semibold text-gray-800">Total</span>
             <span className="text-2xl font-bold text-gray-900">{formatInr(price)}</span>
