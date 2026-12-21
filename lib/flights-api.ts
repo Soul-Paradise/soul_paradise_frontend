@@ -1,3 +1,4 @@
+import type { ClassChange } from '@/lib/cabin';
 import { authFetch } from './api';
 import type { ResultPage } from './results-api';
 
@@ -101,6 +102,8 @@ export interface FlightSearchResponse {
   totalResults: number;
   onward: FlightResultPage;
   return?: FlightResultPage;
+  /** Set when the searched class was not available and lower ones are shown. */
+  classChange?: ClassChange;
 }
 
 export interface FlightSearchParams {
@@ -116,6 +119,8 @@ export interface FlightSearchParams {
   directOnly: boolean;
   refundableOnly: boolean;
   nearbyAirports: boolean;
+  /** Class not available: let the server search lower ones (see classChange). */
+  allowLowerClass?: boolean;
 }
 
 // ========== Multi-City Types ==========
@@ -135,6 +140,8 @@ export interface MultiCitySearchParams {
   directOnly: boolean;
   refundableOnly: boolean;
   nearbyAirports: boolean;
+  /** Class not available: let the server search lower ones (see classChange). */
+  allowLowerClass?: boolean;
 }
 
 export interface MultiCityLeg {
@@ -164,6 +171,8 @@ export interface MultiCitySearchResponse {
   facets: FlightFacets;
   notices: Array<{ notice: string; link: string }>;
   totalResults: number;
+  /** Set when the searched class was not available and lower ones are shown. */
+  classChange?: ClassChange;
 }
 
 /** One selected leg for multi-city pricing (its own search TUI + selection). */
