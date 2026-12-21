@@ -1,11 +1,11 @@
 import { ResilientImage } from '@/components/SiteContent/ResilientImage';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
-import { GRADIENTS, ACCENT_CYCLE } from '@/components/Page/palette';
+import { SOLIDS, ACCENT_CYCLE } from '@/components/Page/palette';
 import { fillTemplate, waLink, type Destination, type HomeSections } from '@/lib/site-content-shared';
 
 /** Stand-in backgrounds for destinations without a photo, cycling the site's accents. */
-const TILE_GRADIENTS = ACCENT_CYCLE.map((a) => GRADIENTS[a]);
+const TILE_COLOURS = ACCENT_CYCLE.map((a) => SOLIDS[a]);
 
 /**
  * "Trips our travellers loved": heading from Site Content → Home, cards from
@@ -35,7 +35,7 @@ export function PopularTrips({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Enquire about a ${d.title} holiday on WhatsApp`}
-              className="group relative aspect-[3/4] w-56 shrink-0 snap-start overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/5 transition-all hover:-translate-y-1 hover:shadow-xl sm:w-60 lg:w-auto"
+              className="group relative aspect-[3/4] w-56 shrink-0 snap-start overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/5 transition-all hover:shadow-xl sm:w-60 lg:w-auto"
             >
               {d.image ? (
                 <ResilientImage
@@ -46,16 +46,15 @@ export function PopularTrips({
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (
-                // No photo for this destination yet: a soft brand-gradient tile.
+                // No photo for this destination yet: a plain brand-colour tile.
                 <span
-                  className={`absolute inset-0 bg-gradient-to-br ${TILE_GRADIENTS[i % TILE_GRADIENTS.length]} transition-transform duration-500 group-hover:scale-105`}
+                  className={`absolute inset-0 ${TILE_COLOURS[i % TILE_COLOURS.length]} transition-transform duration-500 group-hover:scale-105`}
                   aria-hidden="true"
                 >
                   <MapPin className="absolute right-4 top-4 h-8 w-8 text-white/40" />
                 </span>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+              <div className="absolute inset-x-0 bottom-0 bg-(--color-ink)/85 p-4 text-white">
                 <h3 className="text-lg font-bold">{d.title}</h3>
                 {d.subtitle && <p className="text-xs opacity-90">{d.subtitle}</p>}
                 {d.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug opacity-75">{d.description}</p>}

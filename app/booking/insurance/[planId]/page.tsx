@@ -215,7 +215,7 @@ function PlanDetails() {
       </div>
 
       {/* Sticky footer */}
-      <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-(--color-tertiary-button) shadow-[0_-8px_24px_rgba(14,34,56,0.08)] z-20">
+      <div className="fixed bottom-0 inset-x-0 bg-white border-t border-(--color-tertiary-button) z-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
           <div>
             <GrossNetPrice

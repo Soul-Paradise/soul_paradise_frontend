@@ -68,9 +68,9 @@ const ROLE_LABELS: Record<UserProfile['role'], string> = {
 };
 
 const AGENT_STATUS: Record<AgentVerificationStatus, { label: string; cls: string }> = {
-  APPROVED: { label: 'Approved', cls: 'bg-(--color-success)/15 text-(--color-success)' },
-  PENDING: { label: 'Under review', cls: 'bg-(--color-warn)/15 text-(--color-warn)' },
-  REJECTED: { label: 'Rejected', cls: 'bg-(--color-danger)/15 text-(--color-danger)' },
+  APPROVED: { label: 'Approved', cls: 'bg-(--color-success-tint) text-(--color-success)' },
+  PENDING: { label: 'Under review', cls: 'bg-(--color-warn-tint) text-(--color-warn)' },
+  REJECTED: { label: 'Rejected', cls: 'bg-(--color-danger-tint) text-(--color-danger)' },
 };
 
 const primaryButtonClass =
@@ -171,7 +171,7 @@ export default function ProfilePage() {
     <ProfileShell firstName={firstName}>
       {/* Identity, overlapping the hero */}
       <section className="relative mb-6 overflow-hidden rounded-2xl bg-(--color-peace) p-6 shadow-xl ring-1 ring-(--color-tertiary-button) sm:p-8">
-        <span className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-(--color-links)/5" />
+        <span className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-(--color-primary-tint)" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center">
           <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-center">
             <span className="inline-flex w-fit rounded-full bg-(--color-peace) p-1 shadow-md ring-1 ring-(--color-tertiary-button)">
@@ -265,7 +265,7 @@ export default function ProfilePage() {
                   <button
                     onClick={handleLogoutAll}
                     disabled={loggingOutAll}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-(--color-danger) px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-(--color-danger) px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-(--color-danger-hover) disabled:opacity-60"
                   >
                     {loggingOutAll && <Loader2 className="h-4 w-4 animate-spin" />}
                     Sign out
@@ -670,7 +670,7 @@ function ReadOnlyField({ label, value, hint }: { label: string; value: string; h
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-(--color-links)/10 px-3 py-1 text-xs font-semibold text-(--color-links)">
+    <span className="inline-flex items-center gap-1 rounded-full bg-(--color-primary-tint) px-3 py-1 text-xs font-semibold text-(--color-links)">
       {children}
     </span>
   );

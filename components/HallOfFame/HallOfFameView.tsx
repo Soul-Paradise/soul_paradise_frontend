@@ -74,7 +74,7 @@ function Stats({ items, overlap }: { items: NonNullable<HallOfFameSections['stat
         {items.map(({ icon, value, label, accent }) => (
           <div key={label} className="group flex items-center gap-4 bg-(--color-peace) p-5 sm:p-6">
             <span
-              className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl ${SOLIDS[accent]} text-white shadow-md transition-transform group-hover:scale-110 sm:flex`}
+              className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl ${SOLIDS[accent]} text-white shadow-md transition-transform sm:flex`}
             >
               <CmsIcon name={icon} className="h-6 w-6" />
             </span>
@@ -182,11 +182,11 @@ function Gallery({ heading, images }: { heading: NonNullable<HallOfFameSections[
                           {image.category}
                         </span>
                       )}
-                      <span className="mt-0.5 block translate-y-1 text-sm font-semibold opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
+                      <span className="mt-0.5 block translate-y-1 text-sm font-semibold opacity-0 transition-all group-hover:opacity-100">
                         {image.caption || image.title}
                       </span>
                     </span>
-                    <span className="rounded-full bg-white/20 p-1.5 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                    <span className="rounded-full bg-black/60 p-1.5 opacity-0 transition-opacity group-hover:opacity-100">
                       <Expand className="h-4 w-4" />
                     </span>
                   </span>
@@ -200,7 +200,7 @@ function Gallery({ heading, images }: { heading: NonNullable<HallOfFameSections[
       {/* Lightbox */}
       {current && selectedIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
@@ -208,7 +208,7 @@ function Gallery({ heading, images }: { heading: NonNullable<HallOfFameSections[
         >
           <button
             onClick={closeLightbox}
-            className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+            className="absolute right-4 top-4 rounded-full bg-(--color-ink-raised) p-2 text-white transition hover:bg-(--color-ink-raised-hover)"
             aria-label="Close"
           >
             <X className="h-6 w-6" />
@@ -218,7 +218,7 @@ function Gallery({ heading, images }: { heading: NonNullable<HallOfFameSections[
               e.stopPropagation();
               step(-1);
             }}
-            className="absolute left-3 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20 sm:left-6"
+            className="absolute left-3 rounded-full bg-(--color-ink-raised) p-2 text-white transition hover:bg-(--color-ink-raised-hover) sm:left-6"
             aria-label="Previous"
           >
             <ChevronLeft className="h-7 w-7" />
@@ -228,7 +228,7 @@ function Gallery({ heading, images }: { heading: NonNullable<HallOfFameSections[
               e.stopPropagation();
               step(1);
             }}
-            className="absolute right-3 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20 sm:right-6"
+            className="absolute right-3 rounded-full bg-(--color-ink-raised) p-2 text-white transition hover:bg-(--color-ink-raised-hover) sm:right-6"
             aria-label="Next"
           >
             <ChevronRight className="h-7 w-7" />
@@ -250,7 +250,7 @@ function Gallery({ heading, images }: { heading: NonNullable<HallOfFameSections[
                 </span>
               )}
               <span>{current.caption || current.title}</span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">
+              <span className="rounded-full bg-(--color-ink-raised) px-2 py-0.5 text-xs">
                 {selectedIndex + 1} / {filteredImages.length}
               </span>
             </figcaption>
@@ -294,7 +294,7 @@ function Testimonials({ heading, accents }: { heading: NonNullable<HallOfFameSec
               return (
                 <figure
                   key={testimonial.id}
-                  className="relative flex flex-col overflow-hidden rounded-2xl bg-(--color-background) p-6 ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:-translate-y-1 hover:bg-(--color-peace) hover:shadow-xl"
+                  className="relative flex flex-col overflow-hidden rounded-2xl bg-(--color-background) p-6 ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:bg-(--color-peace) hover:shadow-xl"
                 >
                   <span className={`absolute inset-x-0 top-0 h-1 ${accent}`} aria-hidden="true" />
                   <Quote className="absolute right-5 top-5 h-10 w-10 text-(--color-tertiary-button)" />

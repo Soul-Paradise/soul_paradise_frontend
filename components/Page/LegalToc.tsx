@@ -48,7 +48,7 @@ export function LegalToc({ items }: { items: { id: string; number: number; title
               aria-current={isActive ? 'location' : undefined}
               className={`flex items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition ${
                 isActive
-                  ? 'bg-(--color-links)/10 font-semibold text-(--color-links)'
+                  ? 'bg-(--color-primary-tint) font-semibold text-(--color-links)'
                   : 'text-(--color-inactive) hover:bg-(--color-background) hover:text-(--color-foreground)'
               }`}
             >

@@ -178,7 +178,7 @@ export default function AgentRegisterPage() {
           agent gets no session until an admin approves their KYC. */}
       {step === 1 && google && (
         <div className="space-y-3.5">
-          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-(--color-primary-button) bg-(--color-primary-button)/5">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-(--color-primary-button) bg-(--color-primary-tint)">
             <span className="min-w-0">
               <span className="block text-xs text-(--color-foreground) opacity-70">
                 Continuing as
@@ -525,7 +525,7 @@ function ApplicationSubmitted({
       subtitle="Thank you for registering your agency with Soul Paradise."
     >
       <div className="text-center">
-        <div className="mx-auto mb-6 flex items-center justify-center w-14 h-14 rounded-full bg-(--color-primary-button)/10">
+        <div className="mx-auto mb-6 flex items-center justify-center w-14 h-14 rounded-full bg-(--color-primary-tint)">
           <svg
             className="w-7 h-7 text-(--color-primary-button)"
             fill="none"

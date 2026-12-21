@@ -33,14 +33,14 @@ export function PlanHolidayCta({ content, contact }: { content?: CtaContent; con
                 href={waLink(contact.whatsappNumber, content.whatsappMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-(--color-peace) px-5 py-3 text-sm font-semibold text-(--color-primary-button) shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-(--color-peace) px-5 py-3 text-sm font-semibold text-(--color-primary-button) shadow-sm transition hover:shadow-md"
               >
                 <MessageCircle className="h-4 w-4" />
                 {content.whatsappLabel}
               </a>
               <a
                 href={`tel:${contact.salesPhone}`}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/60 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/60 px-5 py-3 text-sm font-semibold text-white transition hover:bg-(--color-ink-raised)"
               >
                 <Phone className="h-4 w-4" />
                 {content.callLabel}

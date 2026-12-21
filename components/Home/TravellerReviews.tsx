@@ -97,7 +97,7 @@ export function TravellerReviews({ heading }: { heading: HeadingWithLink }) {
   if (reviews.length === 0) return null;
 
   const arrowClass =
-    'absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-(--color-foreground) shadow-md transition hover:scale-105 hover:text-(--color-links) focus-visible:outline-2 focus-visible:outline-(--color-links)';
+    'absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-(--color-foreground) ring-1 ring-(--color-tertiary-button) transition hover:text-(--color-links) focus-visible:outline-2 focus-visible:outline-(--color-links)';
 
   return (
     <section className="py-14 md:py-16">
@@ -132,10 +132,6 @@ export function TravellerReviews({ heading }: { heading: HeadingWithLink }) {
           <div
             ref={viewportRef}
             className="overflow-hidden py-2"
-            style={{
-              maskImage:
-                'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
-            }}
           >
             <div ref={trackRef} className="flex w-max will-change-transform">
               {Array.from({ length: copies }, (_, copy) => (
@@ -163,7 +159,7 @@ const ACCENTS = ['bg-blue-600', 'bg-emerald-600', 'bg-orange-500', 'bg-purple-60
 
 function ReviewCard({ review, accent }: { review: Testimonial; accent: string }) {
   return (
-    <figure className="relative flex w-[280px] shrink-0 flex-col overflow-hidden rounded-2xl bg-(--color-peace) p-6 shadow-sm ring-1 ring-(--color-tertiary-button) transition-all hover:-translate-y-1 hover:shadow-xl sm:w-[340px]">
+    <figure className="relative flex w-[280px] shrink-0 flex-col overflow-hidden rounded-2xl bg-(--color-peace) p-6 shadow-sm ring-1 ring-(--color-tertiary-button) transition-all hover:shadow-xl sm:w-[340px]">
       <span className={`absolute inset-x-0 top-0 h-1 ${accent}`} aria-hidden="true" />
       <Quote className="absolute right-5 top-5 h-8 w-8 text-(--color-tertiary-button)" />
       <div className="mb-3 flex gap-0.5" role="img" aria-label={`${review.rating} out of 5 stars`}>

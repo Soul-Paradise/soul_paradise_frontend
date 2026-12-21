@@ -272,7 +272,7 @@ export const UserMenu = ({ compact = false }: { compact?: boolean } = {}) => {
               type="button"
               onClick={handleLogout}
               role="menuitem"
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-(--color-danger) hover:bg-(--color-danger)/10 transition-colors duration-150"
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-(--color-danger) hover:bg-(--color-danger-tint) transition-colors duration-150"
             >
               <LogoutIcon />
               <span>Logout</span>

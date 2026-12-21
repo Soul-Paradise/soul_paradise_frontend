@@ -359,7 +359,7 @@ function ImageCarousel({
         </div>
         <button
           onClick={onClose}
-          className="p-2 hover:bg-white/10 rounded-full transition-colors"
+          className="p-2 hover:bg-(--color-ink-raised) rounded-full transition-colors"
           aria-label="Close gallery"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -371,7 +371,7 @@ function ImageCarousel({
       <div className="flex-1 flex items-center justify-center px-4 pb-4 relative" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={prev}
-          className="absolute left-4 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors"
+          className="absolute left-4 p-3 bg-(--color-ink-raised) hover:bg-(--color-ink-raised-hover) text-white rounded-full transition-colors"
           aria-label="Previous image"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -387,7 +387,7 @@ function ImageCarousel({
 
         <button
           onClick={next}
-          className="absolute right-4 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors"
+          className="absolute right-4 p-3 bg-(--color-ink-raised) hover:bg-(--color-ink-raised-hover) text-white rounded-full transition-colors"
           aria-label="Next image"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -881,7 +881,7 @@ function RoomCard({
               className={`mt-3 px-4 py-2.5 text-sm font-bold rounded-full transition-all w-full ${
                 isSelected
                   ? 'bg-(--color-links) hover:bg-(--color-secondary-button) text-white'
-                  : 'bg-(--color-accent) hover:bg-(--color-accent-hover) text-white shadow-md shadow-orange-500/25'
+                  : 'bg-(--color-accent) hover:bg-(--color-accent-hover) text-white shadow-md'
               } disabled:opacity-60`}
             >
               {loadingPrice && isSelected ? (

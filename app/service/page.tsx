@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { PageHero, SectionHeading, IconTile, GRADIENTS } from '@/components/Page';
+import { PageHero, SectionHeading, IconTile, SOLIDS } from '@/components/Page';
 import { PlanHolidayCta } from '@/components/Home';
 import {
   CmsIcon,
@@ -68,7 +68,7 @@ export default async function ServicePage() {
                 <ol className="relative grid grid-cols-1 gap-6 md:grid-cols-3">
                   {/* Connector line behind the steps on desktop */}
                   <span
-                    className="pointer-events-none absolute left-[16%] right-[16%] top-7 hidden h-0.5 bg-gradient-to-r from-blue-500 via-emerald-500 to-orange-500 opacity-30 md:block"
+                    className="pointer-events-none absolute left-[16%] right-[16%] top-7 hidden h-0.5 bg-(--color-tertiary-button) md:block"
                     aria-hidden="true"
                   />
                   {sections.steps.items.map(({ icon, title, body }, n) => (
@@ -114,12 +114,11 @@ function ServiceCard({
     'group/btn mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-(--color-links) hover:opacity-80';
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-(--color-peace) shadow-lg ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
-      <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${GRADIENTS[s.accent]}`}>
-        <span className="pointer-events-none absolute -right-6 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125" />
+    <article className="group flex flex-col overflow-hidden rounded-2xl bg-(--color-peace) shadow-lg ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:shadow-2xl">
+      <div className={`relative h-28 overflow-hidden ${SOLIDS[s.accent]}`}>
         <CmsIcon
           name={s.icon}
-          className="absolute -bottom-4 right-4 h-24 w-24 text-white/15 transition-transform duration-500 group-hover:-rotate-12"
+          className="absolute -bottom-4 right-4 h-24 w-24 text-white/15 transition-transform duration-500"
         />
       </div>
       <div className="flex flex-1 flex-col p-6">

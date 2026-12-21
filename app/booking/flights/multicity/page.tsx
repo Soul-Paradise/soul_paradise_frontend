@@ -389,7 +389,7 @@ function MultiCityResults() {
             <p className="text-sm text-gray-500 mb-4">{error}</p>
             <button
               onClick={reSearch}
-              className="px-6 py-2 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:opacity-90 transition-opacity"
+              className="px-6 py-2 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:bg-(--color-secondary-button) transition-opacity"
             >
               Try Again
             </button>

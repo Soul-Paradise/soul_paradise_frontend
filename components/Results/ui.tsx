@@ -52,7 +52,7 @@ export function SummaryBar({
   backHref?: string;
 }) {
   return (
-    <div className="sticky top-[calc(4rem+var(--staging-h))] z-30 border-b border-(--color-tertiary-button) bg-white/95 shadow-sm backdrop-blur">
+    <div className="sticky top-[calc(4rem+var(--staging-h))] z-30 border-b border-(--color-tertiary-button) bg-white shadow-sm">
       <div className={`${RESULTS_CONTAINER} flex items-center justify-between gap-4 py-3`}>
         {backHref && (
           <Link
@@ -242,7 +242,7 @@ export function FilterCheckbox({
   meta?: React.ReactNode;
 }) {
   return (
-    <label className="group flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 transition-colors hover:bg-(--color-primary-tint)/50">
+    <label className="group flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 transition-colors hover:bg-(--color-primary-tint)">
       <input
         type="checkbox"
         checked={checked}
@@ -289,7 +289,7 @@ export function BookButton({
   /** Full width (summary-card CTAs). */
   block?: boolean;
 }) {
-  const className = `group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-(--color-accent) px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition-all hover:-translate-y-0.5 hover:bg-(--color-accent-hover) hover:shadow-lg disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-60 ${block ? 'w-full py-3' : ''}`;
+  const className = `group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-(--color-accent) px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:bg-(--color-accent-hover) hover:shadow-lg disabled:pointer-events-none disabled:opacity-60 ${block ? 'w-full py-3' : ''}`;
   const content = (
     <>
       {children}
@@ -337,7 +337,7 @@ export function StepHeader({
   const backClass =
     'shrink-0 rounded-full border border-(--color-tertiary-button) p-2 text-(--color-inactive) transition-colors hover:border-(--color-links) hover:bg-(--color-primary-tint) hover:text-(--color-links)';
   return (
-    <div className="sticky top-[calc(4rem+var(--staging-h))] z-30 border-b border-(--color-tertiary-button) bg-white/95 shadow-sm backdrop-blur">
+    <div className="sticky top-[calc(4rem+var(--staging-h))] z-30 border-b border-(--color-tertiary-button) bg-white shadow-sm">
       <div className={`${RESULTS_CONTAINER} flex min-h-[68px] items-center gap-3 py-3`}>
         {backHref ? (
           <Link href={backHref} aria-label="Back" className={backClass}>
@@ -480,9 +480,9 @@ export function SecondaryButton({
 export type StatusTone = 'loading' | 'success' | 'pending' | 'error';
 
 const TONE_BADGE: Record<Exclude<StatusTone, 'loading'>, { icon: LucideIcon; className: string }> = {
-  success: { icon: CheckCircle2, className: 'bg-(--color-success)/10 text-(--color-success)' },
-  pending: { icon: Clock, className: 'bg-(--color-warn)/10 text-(--color-warn)' },
-  error: { icon: AlertTriangle, className: 'bg-(--color-danger)/10 text-(--color-danger)' },
+  success: { icon: CheckCircle2, className: 'bg-(--color-success-tint) text-(--color-success)' },
+  pending: { icon: Clock, className: 'bg-(--color-warn-tint) text-(--color-warn)' },
+  error: { icon: AlertTriangle, className: 'bg-(--color-danger-tint) text-(--color-danger)' },
 };
 
 /** Round status mark shared by the payment-result and confirmation pages. */
@@ -558,7 +558,7 @@ export function ConfirmationHero({
         {children && <div className="mt-5 flex flex-wrap justify-center gap-3">{children}</div>}
       </div>
       {refs.length > 0 && (
-        <dl className="grid grid-cols-2 border-t border-(--color-tertiary-button) bg-(--color-primary-tint)/40 sm:flex sm:divide-x sm:divide-(--color-tertiary-button)">
+        <dl className="grid grid-cols-2 border-t border-(--color-tertiary-button) bg-(--color-primary-tint) sm:flex sm:divide-x sm:divide-(--color-tertiary-button)">
           {refs.map(({ label, value }) => (
             <div key={label} className="flex-1 px-4 py-3">
               <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-(--color-inactive)">{label}</dt>

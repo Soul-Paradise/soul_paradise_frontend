@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { GRADIENTS, type Accent } from './palette';
+import { SOLIDS, type Accent } from './palette';
 
 const SIZES = {
   sm: 'h-9 w-9 rounded-lg [&>svg]:h-4 [&>svg]:w-4',
@@ -7,7 +7,7 @@ const SIZES = {
   lg: 'h-14 w-14 rounded-2xl [&>svg]:h-7 [&>svg]:w-7',
 };
 
-/** Gradient square with a white icon. Add `group` to a parent for the hover pop. */
+/** Solid square with a white icon. Add `group` to a parent for the hover pop. */
 export function IconTile({
   icon: Icon,
   accent = 'blue',
@@ -19,7 +19,7 @@ export function IconTile({
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center bg-gradient-to-br ${GRADIENTS[accent]} text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${SIZES[size]}`}
+      className={`inline-flex shrink-0 items-center justify-center ${SOLIDS[accent]} text-white shadow-md transition-transform duration-300 ${SIZES[size]}`}
     >
       <Icon />
     </span>

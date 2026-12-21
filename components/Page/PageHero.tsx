@@ -28,7 +28,7 @@ export function PageHero({
   crumb?: string;
 }) {
   return (
-    <section className="relative h-[440px] overflow-hidden bg-gradient-to-br from-(--color-ink-soft) via-(--color-ink) to-(--color-ink) sm:h-[400px] lg:h-[420px]">
+    <section className="relative h-[440px] overflow-hidden bg-(--color-ink) sm:h-[400px] lg:h-[420px]">
       {image ? (
         <div
           className="animate-hero-zoom absolute inset-0"
@@ -39,14 +39,9 @@ export function PageHero({
           }}
           aria-hidden="true"
         />
-      ) : (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <span className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
-          <span className="absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl" />
-        </div>
-      )}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/25" aria-hidden="true" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/30 to-transparent" aria-hidden="true" />
+      ) : null}
+      {/* One even tint, so the white text reads on any photo */}
+      {image && <div className="absolute inset-0 bg-black/55" aria-hidden="true" />}
 
       <div className={`relative mx-auto flex h-full max-w-7xl flex-col justify-center px-4 sm:px-6 lg:px-8 ${OVERLAP}`}>
         <nav aria-label="Breadcrumb" className="animate-fade-up mb-4 flex items-center gap-1 text-xs font-medium text-white/70">

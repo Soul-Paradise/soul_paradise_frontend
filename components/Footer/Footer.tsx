@@ -5,12 +5,12 @@ import { fillTemplate, hasImage, type ContactContent, type FooterContent } from 
 import { BrandLogo } from '@/components/SiteImages';
 import { NewsletterSignup } from './NewsletterSignup';
 
-/** Column heading with a short brand-gradient underline. */
+/** Column heading with a short brand-colour underline. */
 function ColumnTitle({ children }: { children: React.ReactNode }) {
   return (
     <h3 className="mb-5 text-base font-bold text-white">
       {children}
-      <span className="mt-2 block h-0.5 w-8 rounded-full bg-gradient-to-r from-(--color-links) to-(--color-accent-light)" />
+      <span className="mt-2 block h-0.5 w-8 rounded-full bg-(--color-accent-light)" />
     </h3>
   );
 }
@@ -28,10 +28,10 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
 }
 
 const socialClass =
-  'flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-(--color-links) hover:ring-(--color-links) hover:shadow-lg hover:shadow-blue-500/30';
+  'flex h-10 w-10 items-center justify-center rounded-full bg-(--color-ink-raised) text-white ring-1 ring-white/15 transition-all duration-200 hover:bg-(--color-links) hover:ring-(--color-links) hover:shadow-lg';
 
 const contactIcon =
-  'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sky-300 transition-colors group-hover:bg-(--color-links) group-hover:text-white';
+  'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--color-ink-raised) text-sky-300 transition-colors group-hover:bg-(--color-links) group-hover:text-white';
 
 const FACEBOOK_PATH =
   'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z';
@@ -57,9 +57,9 @@ export const Footer = ({ footer, contact }: { footer?: FooterContent; contact?: 
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-gradient-to-b from-(--color-ink-soft) to-(--color-ink) text-white">
+    <footer className="relative bg-(--color-ink) text-white">
       {/* Brand stripe */}
-      <div className="h-1 bg-gradient-to-r from-(--color-links) via-sky-400 to-(--color-accent-light)" aria-hidden="true" />
+      <div className="h-1 bg-(--color-links)" aria-hidden="true" />
 
       <div className="mx-auto max-w-7xl px-4 pb-6 pt-14 sm:px-6 lg:px-8">
         <NewsletterSignup />
@@ -165,7 +165,7 @@ export const Footer = ({ footer, contact }: { footer?: FooterContent; contact?: 
         {footer && (
           <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 md:flex-row">
             <p className="text-center text-sm text-white/60 md:text-left">{fillTemplate(footer.copyright, { year: currentYear })}</p>
-            <div className={`flex items-center gap-3 rounded-full bg-white/5 py-1.5 pl-4 ring-1 ring-white/10 ${hasImage(footer.iataLogo) ? 'pr-2' : 'pr-4'}`}>
+            <div className={`flex items-center gap-3 rounded-full bg-(--color-ink-soft) py-1.5 pl-4 ring-1 ring-white/10 ${hasImage(footer.iataLogo) ? 'pr-2' : 'pr-4'}`}>
               <span className="text-sm text-white/70">{footer.iataLabel}</span>
               {hasImage(footer.iataLogo) && (
                 <span className="flex h-8 items-center rounded-full bg-white px-2">
