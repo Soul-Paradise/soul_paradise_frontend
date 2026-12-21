@@ -18,7 +18,15 @@ const POLL_TIMEOUT_MS = 90000;
 // TICKETING_PENDING: Benzy has the booking but hasn't confirmed the ticket yet.
 // The Benzy transaction id is already set in these states (it is saved before
 // payment to Benzy), so a transaction id alone never means "ticket issued".
-const NON_TERMINAL = new Set(['PENDING_PAYMENT', 'TICKETING', 'TICKETING_PENDING']);
+// A paid hold keeps its hold status until ticketing starts.
+const NON_TERMINAL = new Set([
+  'PENDING_PAYMENT',
+  'TICKETING',
+  'TICKETING_PENDING',
+  'ON_HOLD',
+  'HOLD_EXPIRED',
+  'HOLD_RELEASED',
+]);
 
 type View = 'verifying' | 'ticketing' | 'failed_payment' | 'failed_ticket' | 'slow';
 
@@ -34,12 +42,19 @@ function PaymentResultContent() {
     status === 'PAID' ? 'verifying' : 'failed_payment',
   );
   const [detail, setDetail] = useState<string>('');
+  // Set when the unpaid booking is still on hold: the customer can try again.
+  const [heldBookingId, setHeldBookingId] = useState('');
   const stopped = useRef(false);
 
   useEffect(() => {
     // Payment itself failed/cancelled - nothing to poll.
     if (status !== 'PAID') {
       setView('failed_payment');
+      if (merchantTxnNo) {
+        getBookingStatusByTxn(merchantTxnNo)
+          .then((s) => setHeldBookingId(s.status === 'ON_HOLD' ? s.bookingId : ''))
+          .catch(() => undefined);
+      }
       return;
     }
     if (!merchantTxnNo) {
@@ -137,11 +152,19 @@ function PaymentResultContent() {
         title="Payment not completed"
         message={
           <>
-            Your payment was {status === 'CANCELLED' ? 'cancelled' : 'not successful'} and no ticket was booked.
-            You can try again.
+            Your payment was {status === 'CANCELLED' ? 'cancelled' : 'not successful'} and no ticket was booked.{' '}
+            {heldBookingId ? 'Your seats are still on hold, so you can try again.' : 'You can try again.'}
           </>
         }
-        actions={<BookButton href="/booking/flights">Search flights again</BookButton>}
+        actions={
+          heldBookingId ? (
+            <BookButton href={`/booking/flights/hold/${encodeURIComponent(heldBookingId)}`}>
+              Back to your booking
+            </BookButton>
+          ) : (
+            <BookButton href="/booking/flights">Search flights again</BookButton>
+          )
+        }
       />
     );
   }
