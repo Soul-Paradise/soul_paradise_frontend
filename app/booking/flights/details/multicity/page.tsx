@@ -304,6 +304,7 @@ function MultiCityDetailsContent() {
 
   const sidebarProps = {
     totalFare: pricing?.totalFare || { gross: 0, currency: 'INR' },
+    personFares: pricing?.personFares,
     passengerCounts: pricing?.passengerCounts || { adults: 0, children: 0, infants: 0 },
     selectedSSR: allSelections,
     allSSROptions,

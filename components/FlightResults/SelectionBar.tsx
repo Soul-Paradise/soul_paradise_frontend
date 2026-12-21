@@ -2,13 +2,15 @@
 
 import { moneyDigits } from '@/lib/money';
 import type { FlightResult } from '@/lib/flights-api';
-import { BookButton, GrossNetPrice } from '@/components/Results/ui';
+import { BookButton, GrossNetPrice, SecondaryButton } from '@/components/Results/ui';
 
 interface SelectionBarProps {
   selectedOnward: FlightResult | null;
   selectedReturn: FlightResult | null;
   currency: string;
   onBook: () => void;
+  /** Shown only when both chosen flights can be held. */
+  onHold: () => void;
   onShowOnwardDetails?: () => void;
   onShowReturnDetails?: () => void;
 }
@@ -161,6 +163,7 @@ export const SelectionBar = ({
   selectedReturn,
   currency,
   onBook,
+  onHold,
 }: SelectionBarProps) => {
   const grossTotal =
     (selectedOnward?.grossFare || 0) + (selectedReturn?.grossFare || 0);
@@ -168,6 +171,7 @@ export const SelectionBar = ({
     (selectedOnward?.netPrice ?? selectedOnward?.grossFare ?? 0) +
     (selectedReturn?.netPrice ?? selectedReturn?.grossFare ?? 0);
   const canBook = !!selectedOnward && !!selectedReturn;
+  const canHold = !!selectedOnward?.holdMinutes && !!selectedReturn?.holdMinutes;
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--color-tertiary-button) shadow-[0_-8px_24px_rgba(14,34,56,0.08)]">
@@ -191,6 +195,7 @@ export const SelectionBar = ({
               <div className="text-xl font-bold text-(--color-foreground) leading-tight">-</div>
             )}
           </div>
+          {canHold && <SecondaryButton onClick={onHold}>Hold Fare</SecondaryButton>}
           <div className="flex flex-col items-center gap-1">
             <BookButton onClick={onBook} disabled={!canBook}>
               Book Now

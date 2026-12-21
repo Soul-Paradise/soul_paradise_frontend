@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { splitBaggage, type FlightResult } from '@/lib/flights-api';
 import { FlightDetails } from './FlightDetails';
-import { BookButton, GrossNetPrice, RESULT_CARD } from '@/components/Results/ui';
+import { formatHoldLength } from '@/lib/hold';
+import { BookButton, GrossNetPrice, RESULT_CARD, SecondaryButton } from '@/components/Results/ui';
 
 interface FlightCardProps {
   flight: FlightResult;
@@ -96,7 +97,7 @@ export const FlightCard = ({
   // One open card at a time across the results list.
   const [showDetails, setShowDetails] = useAccordion('flight-results');
 
-  const handleBook = () => {
+  const handleBook = (hold = false) => {
     if (selectionMode) {
       onSelect?.(flight);
       return;
@@ -105,6 +106,7 @@ export const FlightCard = ({
       tui,
       index: flight.index,
       tripType,
+      ...(hold ? { mode: 'hold' } : {}),
     });
     router.push(`/booking/flights/details?${params.toString()}`);
   };
@@ -313,17 +315,22 @@ export const FlightCard = ({
 
           {/* Action button */}
           {!selectionMode && (
-            <div className="order-5 flex flex-col items-end gap-1 flex-shrink-0">
-              <span onClick={(e) => e.stopPropagation()}>
-                <BookButton onClick={handleBook}>View Fare</BookButton>
+            <div className="order-5 flex flex-col items-stretch gap-1.5 flex-shrink-0">
+              <span className="flex flex-col" onClick={(e) => e.stopPropagation()}>
+                <BookButton onClick={() => handleBook()}>View Fare</BookButton>
               </span>
+              {!!flight.holdMinutes && (
+                <span className="flex flex-col" onClick={(e) => e.stopPropagation()}>
+                  <SecondaryButton onClick={() => handleBook(true)}>Hold Fare</SecondaryButton>
+                </span>
+              )}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowDetails(!showDetails);
                 }}
-                className="text-[11px] text-(--color-links) hover:underline font-medium"
+                className="self-end text-[11px] text-(--color-links) hover:underline font-medium"
               >
                 + Details
               </button>
@@ -334,7 +341,7 @@ export const FlightCard = ({
         {/* Included baggage, straight from the API. No refundability label:
             Benzy's yes/no flag can contradict the fare rules, which the
             details panel shows in full. */}
-        {(bag.checkIn || bag.cabin) && (
+        {(bag.checkIn || bag.cabin || !!flight.holdMinutes) && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-600">
             {bag.checkIn && (
               <span className="inline-flex items-center gap-1 rounded border border-gray-200 px-1.5 py-0.5">
@@ -344,6 +351,11 @@ export const FlightCard = ({
             {bag.cabin && (
               <span className="inline-flex items-center gap-1 rounded border border-gray-200 px-1.5 py-0.5">
                 Cabin {bag.cabin}
+              </span>
+            )}
+            {!!flight.holdMinutes && (
+              <span className="inline-flex items-center gap-1 rounded border border-(--color-links)/30 bg-(--color-links)/5 px-1.5 py-0.5 text-(--color-links)">
+                Hold for {formatHoldLength(flight.holdMinutes)}, pay later
               </span>
             )}
           </div>

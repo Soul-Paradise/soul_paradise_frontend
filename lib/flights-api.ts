@@ -59,8 +59,8 @@ export interface FlightResult {
   fareGroup?: string; // Benzy FCGroup
   promo?: string;
   alliances?: string;
-  hold?: boolean; // fare can be held before payment
-  holdInfo?: string; // raw Benzy HoldInfo, e.g. "E|01:00|1.00|SE|EE"
+  /** Set when this fare can be held: how long the customer then has to pay. */
+  holdMinutes?: number;
   recommended: boolean;
   aircraft: string;
   mealsIncluded?: string | null;
@@ -324,6 +324,13 @@ export interface BookingRequirements {
   ssrAvailable: boolean;
 }
 
+/** One passenger type's share of the Net Fare (the whole line, not each). */
+export interface PersonFare {
+  type: 'ADT' | 'CHD' | 'INF';
+  count: number;
+  net: number;
+}
+
 export interface FlightPricingResponse {
   tui: string;
   segments: SegmentDetail[];
@@ -333,6 +340,8 @@ export interface FlightPricingResponse {
     net?: number; // Net Fare, for reference
     currency: string;
   };
+  /** Net Fare split by adult / child / infant; adds up to totalFare.net. */
+  personFares?: PersonFare[];
   fareRules: FareRule[];
   ssrOptions: {
     baggage: SSROption[];
@@ -357,6 +366,8 @@ export interface FlightPricingResponse {
   multiCityLegCount?: number;
   /** The airline changed the fare since search (Benzy GetSPricer Code 1500). */
   fareChanged?: boolean;
+  /** Set when this fare can be held: how long the customer then has to pay. */
+  hold?: { minutes: number };
 }
 
 export interface ContactInfo {
@@ -767,6 +778,54 @@ export async function createBooking(
   }
   return res.json();
 }
+
+/** A booking whose seats are held without payment. */
+export interface HoldBooking {
+  bookingId: string;
+  /** HOLDING | ON_HOLD | HOLD_FAILED | HOLD_EXPIRED | HOLD_RELEASED, or a later booking status. */
+  status: string;
+  pnr: string | null;
+  transactionId: string | null;
+  /** Last moment a payment can be started (ISO). */
+  payBy: string;
+  canPay: boolean;
+  canRelease: boolean;
+  amount: number;
+  currency: string;
+  fromCode: string | null;
+  toCode: string | null;
+  departureDate: string | null;
+  airline: string | null;
+  passengers: string[];
+}
+
+async function holdRequest<T>(path: string, fallback: string, body?: unknown, method = 'POST'): Promise<T> {
+  const res = await authFetch(`${API_BASE}/flights/hold${path}`, {
+    method,
+    ...(body === undefined
+      ? {}
+      : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: fallback }));
+    throw new Error(err.message || fallback);
+  }
+  return res.json();
+}
+
+/** Hold a fare without paying. Takes the same request as a normal booking. */
+export const placeHold = (request: BookingRequest) =>
+  holdRequest<HoldBooking>('', 'Could not hold this fare. Please try again.', request);
+
+export const getHold = (bookingId: string) =>
+  holdRequest<HoldBooking>(`/${encodeURIComponent(bookingId)}`, 'Could not load this booking.', undefined, 'GET');
+
+/** Start the payment of a held booking. */
+export const payHold = (bookingId: string) =>
+  holdRequest<BookingInitiateResponse>(`/${encodeURIComponent(bookingId)}/pay`, 'Could not start payment. Please try again.');
+
+export const releaseHold = (bookingId: string) =>
+  holdRequest<HoldBooking>(`/${encodeURIComponent(bookingId)}/release`, 'Could not cancel this hold. Please try again.');
 
 /** Poll booking/ticketing status by the payment's merchantTxnNo. */
 export async function getBookingStatusByTxn(
