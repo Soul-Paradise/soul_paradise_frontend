@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { useId } from 'react';
 
 interface FareChangeNoticeProps {
@@ -25,7 +26,7 @@ export function FareChangeNotice({
   const price = new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 0,
+    ...moneyDigits(total),
   }).format(total);
 
   return (

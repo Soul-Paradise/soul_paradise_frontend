@@ -348,7 +348,6 @@ function FlightDetailsContent() {
 
   // Shared sidebar props
   const sidebarProps = {
-    fareBreakdown: pricing?.fareBreakdown || [],
     totalFare: pricing?.totalFare || { gross: 0, currency: 'INR' },
     passengerCounts: pricing?.passengerCounts || {
       adults: 0,

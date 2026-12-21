@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { useEffect, useMemo, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -28,7 +29,7 @@ function fmt(amount: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 

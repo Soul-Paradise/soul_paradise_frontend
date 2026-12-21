@@ -302,7 +302,6 @@ function MultiCityDetailsContent() {
   };
 
   const sidebarProps = {
-    fareBreakdown: pricing?.fareBreakdown || [],
     totalFare: pricing?.totalFare || { gross: 0, currency: 'INR' },
     passengerCounts: pricing?.passengerCounts || { adults: 0, children: 0, infants: 0 },
     selectedSSR: allSelections,

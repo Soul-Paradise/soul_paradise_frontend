@@ -1,7 +1,8 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import type { FlightResult } from '@/lib/flights-api';
-import { BookButton } from '@/components/Results/ui';
+import { BookButton, GrossNetPrice } from '@/components/Results/ui';
 
 interface MultiCitySelectionBarProps {
   legs: Array<{ from: string; to: string }>;
@@ -14,7 +15,7 @@ function formatCurrency(amount: number, currency: string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -26,7 +27,8 @@ export const MultiCitySelectionBar = ({
 }: MultiCitySelectionBarProps) => {
   const selectedCount = selected.filter(Boolean).length;
   const canBook = selectedCount === legs.length && legs.length > 0;
-  const total = selected.reduce((sum, f) => sum + (f?.grossFare || 0), 0);
+  const grossTotal = selected.reduce((sum, f) => sum + (f?.grossFare || 0), 0);
+  const netTotal = selected.reduce((sum, f) => sum + (f?.netPrice ?? f?.grossFare ?? 0), 0);
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-(--color-tertiary-button) shadow-[0_-8px_24px_rgba(14,34,56,0.08)]">
@@ -58,9 +60,15 @@ export const MultiCitySelectionBar = ({
             <div className="text-[10px] uppercase tracking-wide text-gray-400 leading-tight">
               Total ({selectedCount}/{legs.length})
             </div>
-            <div className="text-xl font-bold text-(--color-foreground) leading-tight">
-              {canBook ? formatCurrency(total, currency) : '-'}
-            </div>
+            {canBook ? (
+              <GrossNetPrice
+                className="text-xl"
+                gross={formatCurrency(grossTotal, currency)}
+                net={formatCurrency(netTotal, currency)}
+              />
+            ) : (
+              <div className="text-xl font-bold text-(--color-foreground) leading-tight">-</div>
+            )}
           </div>
           <BookButton onClick={onBook} disabled={!canBook}>
             Book Now

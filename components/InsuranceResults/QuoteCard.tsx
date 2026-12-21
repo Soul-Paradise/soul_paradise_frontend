@@ -1,8 +1,9 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { useState } from 'react';
 import { useAccordion } from '@/lib/accordion';
-import { BookButton, RESULT_CARD } from '@/components/Results/ui';
+import { BookButton, GrossNetPrice, RESULT_CARD } from '@/components/Results/ui';
 import { useRouter } from 'next/navigation';
 import { formatCoverage, type InsuranceQuote } from '@/lib/insurance-api';
 
@@ -10,7 +11,7 @@ import { formatCoverage, type InsuranceQuote } from '@/lib/insurance-api';
 // tab panel) - keep the two in step.
 
 function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', ...moneyDigits(amount) }).format(amount);
 }
 
 function InsurerLogo({ src, label }: { src: string; label: string }) {
@@ -183,9 +184,11 @@ export const InsuranceQuoteCard = ({ quote, href, days }: { quote: InsuranceQuot
 
           {/* Price */}
           <div className="text-right flex-shrink-0 ml-auto sm:ml-0">
-            <div className="text-lg font-bold text-gray-900 leading-tight whitespace-nowrap">
-              {formatCurrency(quote.price)}
-            </div>
+            <GrossNetPrice
+              netLabel="Net Price"
+              gross={formatCurrency(quote.price)}
+              net={quote.netPrice === undefined ? undefined : formatCurrency(quote.netPrice)}
+            />
           </div>
 
           {/* Action */}

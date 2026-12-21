@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { useState } from 'react';
 import { FilterCheckbox, FilterPanel, FilterSection, filterChip } from '@/components/Results/ui';
 import type { InsuranceFacets } from '@/lib/insurance-api';
@@ -54,7 +55,7 @@ export function insuranceFilterQuery(f: InsuranceFilterState, sort: InsuranceSor
 }
 
 function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', ...moneyDigits(amount) }).format(amount);
 }
 
 const toggle = <T,>(set: Set<T>, value: T): Set<T> => {
