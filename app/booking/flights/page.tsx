@@ -20,6 +20,7 @@ import { SearchSummary } from '@/components/FlightResults/SearchSummary';
 import { DateStrip } from '@/components/FlightResults/DateStrip';
 import { SelectionBar } from '@/components/FlightResults/SelectionBar';
 import { NoticeBanner } from '@/components/FlightResults/NoticeBanner';
+import { ClassChangeNotice } from '@/components/FlightResults/ClassChangeNotice';
 import { SortTabs, type SortOption } from '@/components/FlightResults/SortTabs';
 import {
   FilterSidebar,
@@ -95,6 +96,7 @@ function FlightSearchResults() {
         directOnly,
         refundableOnly,
         nearbyAirports,
+        allowLowerClass: true,
       };
 
       const data = await searchFlights(params);
@@ -253,6 +255,19 @@ function FlightSearchResults() {
       {/* Results */}
       {!loading && !error && results && onwardPage && (
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
+          {results.classChange && (
+            <ClassChangeNotice
+              key={results.resultId}
+              resultId={results.resultId}
+              change={results.classChange}
+              legs={[
+                { from, to, fromName, toName },
+                ...(results.return ? [{ from: to, to: from, fromName: toName, toName: fromName }] : []),
+              ]}
+              modifyHref="/?tab=flights#booking"
+            />
+          )}
+
           {/* Notices */}
           {showNotices && results.notices?.length > 0 && (
             <div className="mb-4">

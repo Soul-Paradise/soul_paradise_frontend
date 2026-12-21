@@ -19,6 +19,7 @@ import { useResultPageSize } from '@/contexts/PreferencesContext';
 import { Pagination, ResultsBusy } from '@/components/Results/Pagination';
 import { FlightCard } from '@/components/FlightResults/FlightCard';
 import { NoticeBanner } from '@/components/FlightResults/NoticeBanner';
+import { ClassChangeNotice } from '@/components/FlightResults/ClassChangeNotice';
 import { MultiCitySelectionBar } from '@/components/FlightResults/MultiCitySelectionBar';
 import { SortTabs, type SortOption } from '@/components/FlightResults/SortTabs';
 import {
@@ -236,6 +237,7 @@ function MultiCityResults() {
         directOnly,
         refundableOnly,
         nearbyAirports,
+        allowLowerClass: true,
       });
       setResults(data);
       setSelected(data.legs.map(() => null));
@@ -400,6 +402,21 @@ function MultiCityResults() {
       {/* Results */}
       {!loading && !error && results && (
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-28">
+          {results.classChange && (
+            <ClassChangeNotice
+              key={results.resultId}
+              resultId={results.resultId}
+              change={results.classChange}
+              legs={results.legs.map((l) => ({
+                from: l.from,
+                to: l.to,
+                fromName: cityLabel(l.fromName, l.from),
+                toName: cityLabel(l.toName, l.to),
+              }))}
+              modifyHref="/?tab=flights#booking"
+            />
+          )}
+
           {showNotices && results.notices?.length > 0 && (
             <div className="mb-4">
               <NoticeBanner notices={results.notices} onDismiss={() => setShowNotices(false)} />
