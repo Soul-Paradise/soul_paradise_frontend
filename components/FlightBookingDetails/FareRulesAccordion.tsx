@@ -29,7 +29,7 @@ function renderAmount(amount: FareRuleAmount, currency?: string) {
     return <span className="font-medium text-emerald-700">Free</span>;
   }
   return (
-    <span className="text-gray-900">
+    <span className="whitespace-nowrap text-gray-900">
       {new Intl.NumberFormat('en-IN', {
         style: 'currency',
         currency: currency || 'INR',
@@ -132,35 +132,35 @@ export const FareRulesAccordion = ({ fareRules }: FareRulesAccordionProps) => {
               <div className="px-5 pb-4">
                 {rule.charges.length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
+                    <table className={`w-full ${showChild && showInfant ? 'text-[11px]' : 'text-xs'}`}>
                       <thead>
-                        <tr className="text-gray-500 uppercase">
-                          <th className="text-left pb-1 font-medium">Condition</th>
-                          <th className="text-right pb-1 font-medium">Adult</th>
+                        <tr className="text-gray-500">
+                          <th className="text-left pb-1.5 font-medium">Condition</th>
+                          <th className="text-right pb-1.5 pl-2 font-medium">Adult</th>
                           {showChild && (
-                            <th className="text-right pb-1 font-medium">Child</th>
+                            <th className="text-right pb-1.5 pl-2 font-medium">Child</th>
                           )}
                           {showInfant && (
-                            <th className="text-right pb-1 font-medium">Infant</th>
+                            <th className="text-right pb-1.5 pl-2 font-medium">Infant</th>
                           )}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-gray-100">
                         {rule.charges.map((charge, j) => (
-                          <tr key={j}>
-                            <td className="py-1.5 pr-3 text-gray-700">
+                          <tr key={j} className="align-top">
+                            <td className="py-2 text-gray-700">
                               {charge.description}
                             </td>
-                            <td className="py-1.5 text-right whitespace-nowrap">
+                            <td className="py-2 pl-2 text-right">
                               {renderAmount(charge.adultAmount, charge.currency)}
                             </td>
                             {showChild && (
-                              <td className="py-1.5 text-right whitespace-nowrap">
+                              <td className="py-2 pl-2 text-right">
                                 {renderAmount(charge.childAmount, charge.currency)}
                               </td>
                             )}
                             {showInfant && (
-                              <td className="py-1.5 text-right whitespace-nowrap">
+                              <td className="py-2 pl-2 text-right">
                                 {renderAmount(charge.infantAmount, charge.currency)}
                               </td>
                             )}
