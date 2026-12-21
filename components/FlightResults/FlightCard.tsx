@@ -354,7 +354,7 @@ export const FlightCard = ({
               </span>
             )}
             {!!flight.holdMinutes && (
-              <span className="inline-flex items-center gap-1 rounded border border-(--color-links)/30 bg-(--color-primary-tint) px-1.5 py-0.5 text-(--color-links)">
+              <span className="inline-flex items-center gap-1 rounded border border-(--color-links)/30 bg-(--color-links)/5 px-1.5 py-0.5 text-(--color-links)">
                 Hold for {formatHoldLength(flight.holdMinutes)}, pay later
               </span>
             )}

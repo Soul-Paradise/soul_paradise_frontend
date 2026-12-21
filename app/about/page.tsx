@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { PageHero, SectionHeading, IconTile, SOLIDS, TEXT_SOLIDS } from '@/components/Page';
+import { PageHero, SectionHeading, IconTile, GRADIENTS } from '@/components/Page';
 import { PlanHolidayCta } from '@/components/Home';
 import {
   CmsIcon,
@@ -104,7 +104,7 @@ function IntroBand({
                 {story.founders.map((f) => (
                   <div key={f.name} className="flex items-center gap-3 rounded-xl bg-(--color-background) py-2 pl-2 pr-4">
                     <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full ${SOLIDS[f.accent]} text-sm font-bold text-white`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${GRADIENTS[f.accent]} text-sm font-bold text-white`}
                     >
                       {f.initials}
                     </span>
@@ -123,7 +123,9 @@ function IntroBand({
           <div
             className={`flex flex-col overflow-hidden rounded-2xl bg-(--color-peace) shadow-xl ring-1 ring-(--color-tertiary-button) ${story ? 'lg:col-span-2' : 'lg:col-span-5'}`}
           >
-            <div className="relative bg-(--color-primary-button) px-6 pb-14 pt-6 text-white">
+            <div className="relative bg-gradient-to-br from-blue-500 to-indigo-600 px-6 pb-14 pt-6 text-white">
+              <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+              <span className="pointer-events-none absolute -bottom-12 left-6 h-24 w-24 rounded-full bg-white/10" />
               <h3 className="relative text-2xl font-extrabold">{iata.title}</h3>
               <p className="relative mt-1 text-sm text-white/85">{iata.subtitle}</p>
             </div>
@@ -193,7 +195,7 @@ function WhatWeDo({ content }: { content: NonNullable<AboutSections['services']>
         {content.items.map((s) => (
           <div
             key={s.title}
-            className="group relative overflow-hidden rounded-2xl bg-(--color-peace) p-6 shadow-sm ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:shadow-xl"
+            className="group relative overflow-hidden rounded-2xl bg-(--color-peace) p-6 shadow-sm ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
           >
             <IconTile icon={iconForName(s.icon)} accent={s.accent} />
             <h3 className="mt-4 text-lg font-bold text-(--color-foreground)">{s.title}</h3>
@@ -217,13 +219,15 @@ function WhatWeDo({ content }: { content: NonNullable<AboutSections['services']>
 function Reasons({ content }: { content: NonNullable<AboutSections['reasons']> }) {
   return (
     <section className="relative overflow-hidden bg-(--color-ink) py-16 md:py-20">
+      <span className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
+      <span className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-orange-500/15 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading eyebrow={content.eyebrow} title={content.title} tone="dark" />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {content.items.map(({ icon, title, body }, i) => (
             <div
               key={title}
-              className="group flex gap-5 rounded-2xl bg-(--color-ink-soft) p-6 ring-1 ring-inset ring-white/10 transition hover:bg-(--color-ink-raised)"
+              className="group flex gap-5 rounded-2xl bg-white/5 p-6 ring-1 ring-inset ring-white/10 backdrop-blur-sm transition hover:bg-white/10"
             >
               <span aria-hidden="true" className="text-4xl font-extrabold leading-none text-white/20 transition group-hover:text-sky-300/60">
                 {String(i + 1).padStart(2, '0')}
@@ -254,9 +258,9 @@ function Commitment({ content }: { content: NonNullable<AboutSections['commitmen
           {content.stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl bg-(--color-peace) p-6 shadow-sm ring-1 ring-(--color-tertiary-button) transition hover:shadow-lg"
+              className="rounded-2xl bg-(--color-peace) p-6 shadow-sm ring-1 ring-(--color-tertiary-button) transition hover:-translate-y-1 hover:shadow-lg"
             >
-              <p className={`${TEXT_SOLIDS[stat.accent]} text-4xl font-extrabold`}>
+              <p className={`bg-gradient-to-br ${GRADIENTS[stat.accent]} bg-clip-text text-4xl font-extrabold text-transparent`}>
                 {stat.value}
               </p>
               <p className="mt-1 text-sm font-semibold text-(--color-inactive)">{stat.label}</p>

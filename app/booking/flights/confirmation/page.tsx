@@ -315,7 +315,7 @@ function ConfirmationContent() {
               <button
                 type="button"
                 onClick={handleCancel}
-                className="inline-flex items-center justify-center rounded-full bg-(--color-danger) px-5 py-2.5 text-sm font-bold text-white hover:bg-(--color-danger-hover)"
+                className="inline-flex items-center justify-center rounded-full bg-(--color-danger) px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
               >
                 Yes, cancel booking
               </button>
@@ -329,7 +329,7 @@ function ConfirmationContent() {
       )}
 
       {cancelMessage && (
-        <div className="rounded-2xl border border-(--color-success)/30 bg-(--color-success-tint) p-4 text-center text-sm font-semibold text-(--color-success)">
+        <div className="rounded-2xl border border-(--color-success)/30 bg-(--color-success)/10 p-4 text-center text-sm font-semibold text-(--color-success)">
           {cancelMessage}
         </div>
       )}

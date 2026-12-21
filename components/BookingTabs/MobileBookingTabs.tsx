@@ -75,7 +75,7 @@ const MobileBookingTabsInner = () => {
               className={`flex flex-col items-center gap-2 py-4 px-2 rounded-2xl transition-all duration-200 ${
                 activeTab === tab.id
                   ? `${tab.bg} ring-2 ring-(--color-links) ring-offset-1 scale-[0.97]`
-                  : 'bg-gray-50 hover:bg-gray-100'
+                  : 'bg-gray-50 hover:bg-gray-100 active:scale-95'
               }`}
             >
               <span className={`${activeTab === tab.id ? tab.iconColor : 'text-gray-500'} transition-colors`}>

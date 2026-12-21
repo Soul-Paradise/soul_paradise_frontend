@@ -341,7 +341,7 @@ function MultiCityDetailsContent() {
             <p className="text-sm text-gray-500 mb-4">{error}</p>
             <button
               onClick={() => router.back()}
-              className="px-6 py-2 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:bg-(--color-secondary-button)"
+              className="px-6 py-2 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:opacity-90"
             >
               Go Back
             </button>
@@ -523,7 +523,7 @@ function MultiCityDetailsContent() {
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="px-8 py-2.5 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:bg-(--color-secondary-button)"
+                  className="px-8 py-2.5 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:opacity-90"
                 >
                   Continue
                 </button>
@@ -532,7 +532,7 @@ function MultiCityDetailsContent() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="px-8 py-2.5 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:bg-(--color-secondary-button) disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-8 py-2.5 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">

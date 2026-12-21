@@ -43,14 +43,14 @@ const SEAT_STYLES: Record<
   string,
   { bg: string; border: string; hoverBg: string; label: string; dot: string }
 > = {
-  FS:  { bg: '#cbf1d8', border: '#81d497', hoverBg: '#a6e6bb', label: 'Free',           dot: '#57a067' },
-  SS:  { bg: '#e0f2fe', border: '#9bcfea', hoverBg: '#bae6fd', label: 'Standard',        dot: '#71b9df' },
-  PS:  { bg: '#dbeafe', border: '#a4c4e8', hoverBg: '#bfdbfe', label: 'Preferred',       dot: '#486faf' },
-  PRS: { bg: '#f8efb0', border: '#eccf77', hoverBg: '#f2e18b', label: 'Premium',         dot: '#dab86a' },
-  EES: { bg: '#fecaca', border: '#bd716f', hoverBg: '#e9afaf', label: 'Emergency Exit',  dot: '#af544e' },
-  SM:  { bg: '#e9d5ff', border: '#9b7cbf', hoverBg: '#d2bbeb', label: 'Spicemax',        dot: '#825ab0' },
-  OT:  { bg: '#e0f2fe', border: '#9bcfea', hoverBg: '#bae6fd', label: 'Standard',        dot: '#71b9df' },
-  MR:  { bg: '#e0f2fe', border: '#9bcfea', hoverBg: '#bae6fd', label: 'Standard',        dot: '#71b9df' },
+  FS:  { bg: '#bbf7d0', border: '#4ade80', hoverBg: '#86efac', label: 'Free',           dot: '#22c55e' },
+  SS:  { bg: '#e0f2fe', border: '#7dd3fc', hoverBg: '#bae6fd', label: 'Standard',        dot: '#38bdf8' },
+  PS:  { bg: '#dbeafe', border: '#93c5fd', hoverBg: '#bfdbfe', label: 'Preferred',       dot: '#3b82f6' },
+  PRS: { bg: '#fef08a', border: '#facc15', hoverBg: '#fde047', label: 'Premium',         dot: '#eab308' },
+  EES: { bg: '#fecaca', border: '#f87171', hoverBg: '#fca5a5', label: 'Emergency Exit',  dot: '#ef4444' },
+  SM:  { bg: '#e9d5ff', border: '#c084fc', hoverBg: '#d8b4fe', label: 'Spicemax',        dot: '#a855f7' },
+  OT:  { bg: '#e0f2fe', border: '#7dd3fc', hoverBg: '#bae6fd', label: 'Standard',        dot: '#38bdf8' },
+  MR:  { bg: '#e0f2fe', border: '#7dd3fc', hoverBg: '#bae6fd', label: 'Standard',        dot: '#38bdf8' },
 };
 
 function getSeatStyle(seat: SeatInfo) {
@@ -59,15 +59,15 @@ function getSeatStyle(seat: SeatInfo) {
 
 /* ─── Passenger colors ─── */
 const PAX_COLORS = [
-  { ring: '#3b765c', bg: '#3b765c', light: '#d1fae5' },
-  { ring: '#32569f', bg: '#32569f', light: '#dbeafe' },
-  { ring: '#a56e41', bg: '#a56e41', light: '#fef3c7' },
-  { ring: '#9d4039', bg: '#9d4039', light: '#fee2e2' },
-  { ring: '#5e43a0', bg: '#5e43a0', light: '#ede9fe' },
-  { ring: '#3d7487', bg: '#3d7487', light: '#cffafe' },
-  { ring: '#86334d', bg: '#86334d', light: '#fce7f3' },
-  { ring: '#333682', bg: '#333682', light: '#e0e7ff' },
-  { ring: '#608341', bg: '#608341', light: '#ecfccb' },
+  { ring: '#059669', bg: '#059669', light: '#d1fae5' },
+  { ring: '#2563eb', bg: '#2563eb', light: '#dbeafe' },
+  { ring: '#d97706', bg: '#d97706', light: '#fef3c7' },
+  { ring: '#dc2626', bg: '#dc2626', light: '#fee2e2' },
+  { ring: '#7c3aed', bg: '#7c3aed', light: '#ede9fe' },
+  { ring: '#0891b2', bg: '#0891b2', light: '#cffafe' },
+  { ring: '#be185d', bg: '#be185d', light: '#fce7f3' },
+  { ring: '#4338ca', bg: '#4338ca', light: '#e0e7ff' },
+  { ring: '#65a30d', bg: '#65a30d', light: '#ecfccb' },
 ];
 const paxColor = (id: number) => PAX_COLORS[(id - 1) % PAX_COLORS.length];
 
@@ -253,9 +253,9 @@ export const SeatSelector = ({
                   className="shrink-0 transition-all"
                   style={{
                     padding: '8px 16px', fontSize: 12, fontWeight: isActive ? 700 : 500, borderRadius: 10,
-                    border: `1.5px solid ${isActive ? '#486faf' : '#e5e7eb'}`,
+                    border: `1.5px solid ${isActive ? '#3b82f6' : '#e5e7eb'}`,
                     background: isActive ? '#eff6ff' : '#fafafa',
-                    color: isActive ? '#26448e' : '#6b7280',
+                    color: isActive ? '#1d4ed8' : '#6b7280',
                   }}
                 >
                   {seg ? `${seg.from} → ${seg.to}` : sm.flightNo}
@@ -269,7 +269,7 @@ export const SeatSelector = ({
         {matchingSegment && (
           <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl" style={{ background: '#f8fafc', border: '1px solid #f1f5f9' }}>
             <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#e0f2fe' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#376b90" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
               </svg>
             </div>
@@ -338,7 +338,7 @@ export const SeatSelector = ({
             Booked
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="shrink-0 rounded-[4px] flex items-center justify-center" style={{ width: 14, height: 14, background: '#3b765c' }}>
+            <span className="shrink-0 rounded-[4px] flex items-center justify-center" style={{ width: 14, height: 14, background: '#059669' }}>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
             Selected
@@ -349,7 +349,7 @@ export const SeatSelector = ({
         {/*          AIRPLANE FUSELAGE                  */}
         {/* ═══════════════════════════════════════════ */}
         <div ref={scrollRef} className="rounded-2xl py-6 px-2 sm:px-4 flex justify-center overflow-x-auto"
-          style={{ background: '#e4e8f0' }}
+          style={{ background: 'linear-gradient(180deg, #e9edf4 0%, #dfe4ed 100%)' }}
         >
           {/* Outer wrapper: room for wings to extend */}
           <div style={{ width: fuselageW + WING_EXTEND * 2, position: 'relative' }} className="shrink-0">
@@ -358,9 +358,15 @@ export const SeatSelector = ({
             <svg style={{ position: 'absolute', left: 0, top: wingTopOffset, width: WING_EXTEND + WALL_T + 2, height: WING_H, zIndex: 1 }}
               viewBox={`0 0 ${WING_EXTEND + WALL_T + 2} ${WING_H}`} xmlns="http://www.w3.org/2000/svg"
             >
+              <defs>
+                <linearGradient id="lwG" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#b4bcc8" />
+                  <stop offset="100%" stopColor="#d0d6de" />
+                </linearGradient>
+              </defs>
               <path
                 d={`M ${WING_EXTEND + WALL_T + 2} 12 L 10 0 L 0 ${WING_H * 0.45} L ${WING_EXTEND - 4} ${WING_H} L ${WING_EXTEND + WALL_T + 2} ${WING_H - 8} Z`}
-                fill="#c2c9d3" stroke="#a0a8b4" strokeWidth="1.5" strokeLinejoin="round"
+                fill="url(#lwG)" stroke="#a0a8b4" strokeWidth="1.5" strokeLinejoin="round"
               />
               {/* Engine */}
               <ellipse cx={WING_EXTEND * 0.38} cy={WING_H * 0.4} rx="7" ry="11" fill="#a8b0bc" stroke="#909aa6" strokeWidth="1" />
@@ -370,9 +376,15 @@ export const SeatSelector = ({
             <svg style={{ position: 'absolute', right: 0, top: wingTopOffset, width: WING_EXTEND + WALL_T + 2, height: WING_H, zIndex: 1 }}
               viewBox={`0 0 ${WING_EXTEND + WALL_T + 2} ${WING_H}`} xmlns="http://www.w3.org/2000/svg"
             >
+              <defs>
+                <linearGradient id="rwG" x1="1" y1="0" x2="0" y2="0">
+                  <stop offset="0%" stopColor="#b4bcc8" />
+                  <stop offset="100%" stopColor="#d0d6de" />
+                </linearGradient>
+              </defs>
               <path
                 d={`M 0 12 L ${WING_EXTEND + WALL_T - 8} 0 L ${WING_EXTEND + WALL_T + 2} ${WING_H * 0.45} L ${6} ${WING_H} L 0 ${WING_H - 8} Z`}
-                fill="#c2c9d3" stroke="#a0a8b4" strokeWidth="1.5" strokeLinejoin="round"
+                fill="url(#rwG)" stroke="#a0a8b4" strokeWidth="1.5" strokeLinejoin="round"
               />
               <ellipse cx={WING_EXTEND * 0.62 + WALL_T} cy={WING_H * 0.4} rx="7" ry="11" fill="#a8b0bc" stroke="#909aa6" strokeWidth="1" />
             </svg>
@@ -382,31 +394,44 @@ export const SeatSelector = ({
 
               {/* ═══ NOSE ═══ */}
               <svg viewBox={`0 0 ${fuselageW} ${NOSE_H}`} className="w-full block" style={{ marginBottom: -1 }} xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="noseG" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#dde1e8" />
+                    <stop offset="15%" stopColor="#f2f4f7" />
+                    <stop offset="50%" stopColor="#ffffff" />
+                    <stop offset="85%" stopColor="#f2f4f7" />
+                    <stop offset="100%" stopColor="#dde1e8" />
+                  </linearGradient>
+                  <linearGradient id="radomeG" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#c0c8d4" />
+                    <stop offset="100%" stopColor="#dde3ea" />
+                  </linearGradient>
+                </defs>
 
                 {/* Main nose shape */}
                 <path
                   d={`M ${cx} 4 C ${cx - 5} 4, ${WALL_T + 8} 65, ${WALL_T} 115 L ${WALL_T} ${NOSE_H} L ${fuselageW - WALL_T} ${NOSE_H} L ${fuselageW - WALL_T} 115 C ${fuselageW - WALL_T - 8} 65, ${cx + 5} 4, ${cx} 4 Z`}
-                  fill="#ffffff" stroke="#9ca3af" strokeWidth={WALL_T} strokeLinejoin="round"
+                  fill="url(#noseG)" stroke="#9ca3af" strokeWidth={WALL_T} strokeLinejoin="round"
                 />
 
                 {/* Radome cap */}
                 <path d={`M ${cx} 4 C ${cx - 3} 4, ${cx - 22} 28, ${cx - 28} 50 L ${cx + 28} 50 C ${cx + 22} 28, ${cx + 3} 4, ${cx} 4 Z`}
-                  fill="#ced6df" stroke="none"
+                  fill="url(#radomeG)" stroke="none"
                 />
 
                 {/* Cockpit windshield left */}
                 <path d={`M ${cx - 24} 56 Q ${cx - 18} 40, ${cx - 5} 34 L ${cx - 3} 56 Z`}
-                  fill="#a5d8ff" stroke="#85aeca" strokeWidth="1.2" strokeLinejoin="round" opacity="0.85"
+                  fill="#a5d8ff" stroke="#6fb0dc" strokeWidth="1.2" strokeLinejoin="round" opacity="0.85"
                 />
                 {/* Cockpit windshield right */}
                 <path d={`M ${cx + 24} 56 Q ${cx + 18} 40, ${cx + 5} 34 L ${cx + 3} 56 Z`}
-                  fill="#a5d8ff" stroke="#85aeca" strokeWidth="1.2" strokeLinejoin="round" opacity="0.85"
+                  fill="#a5d8ff" stroke="#6fb0dc" strokeWidth="1.2" strokeLinejoin="round" opacity="0.85"
                 />
                 {/* Center divider */}
-                <line x1={cx} y1="32" x2={cx} y2="58" stroke="#85aeca" strokeWidth="1.5" />
+                <line x1={cx} y1="32" x2={cx} y2="58" stroke="#6fb0dc" strokeWidth="1.5" />
 
                 {/* Blue accent stripe */}
-                <rect x={WALL_T + 2} y="66" width={fuselageW - WALL_T * 2 - 4} height="2.5" rx="1" fill="#71b9df" opacity="0.3" />
+                <rect x={WALL_T + 2} y="66" width={fuselageW - WALL_T * 2 - 4} height="2.5" rx="1" fill="#38bdf8" opacity="0.3" />
 
                 {/* Nose windows */}
                 {Array.from({ length: 5 }, (_, i) => {
@@ -420,9 +445,9 @@ export const SeatSelector = ({
                 })}
 
                 {/* ── Front service area (galley / lavatory) ── */}
-                <rect x={WALL_T} y={NOSE_H - SERVICE_H} width={fuselageW - WALL_T * 2} height={SERVICE_H} fill="#547c92" opacity="0.12" />
-                <rect x={WALL_T} y={NOSE_H - SERVICE_H} width={fuselageW - WALL_T * 2} height="2" fill="#547c92" opacity="0.25" />
-                <rect x={WALL_T} y={NOSE_H - 2} width={fuselageW - WALL_T * 2} height="2" fill="#547c92" opacity="0.18" />
+                <rect x={WALL_T} y={NOSE_H - SERVICE_H} width={fuselageW - WALL_T * 2} height={SERVICE_H} fill="#3b7ea1" opacity="0.12" />
+                <rect x={WALL_T} y={NOSE_H - SERVICE_H} width={fuselageW - WALL_T * 2} height="2" fill="#3b7ea1" opacity="0.25" />
+                <rect x={WALL_T} y={NOSE_H - 2} width={fuselageW - WALL_T * 2} height="2" fill="#3b7ea1" opacity="0.18" />
 
                 {/* Lavatory icon left */}
                 <g transform={`translate(${WALL_T + SIDE_PADDING + 4}, ${NOSE_H - SERVICE_H + 10})`} opacity="0.4">
@@ -445,7 +470,7 @@ export const SeatSelector = ({
 
               {/* ═══ FUSELAGE BODY ═══ */}
               <div className="relative" style={{
-                background: '#ffffff',
+                background: 'linear-gradient(90deg, #e8ebf0 0%, #ffffff 6%, #ffffff 94%, #e8ebf0 100%)',
                 borderLeft: `${WALL_T}px solid #9ca3af`,
                 borderRight: `${WALL_T}px solid #9ca3af`,
               }}>
@@ -477,15 +502,15 @@ export const SeatSelector = ({
                         {isExitRow && (
                           <div className="flex items-center my-2" style={{ marginLeft: -SIDE_PADDING, marginRight: -SIDE_PADDING }}>
                             <div className="flex items-center justify-center" style={{ width: SIDE_PADDING }}>
-                              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M14 6H2M2 6L6 2M2 6L6 10" fill="none" stroke="#af544e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M14 6H2M2 6L6 2M2 6L6 10" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                             </div>
                             <div className="flex-1 flex items-center gap-2">
-                              <div className="flex-1 border-t border-dashed" style={{ borderColor: '#e9afaf' }} />
-                              <span className="text-[8px] font-bold uppercase tracking-[0.15em] whitespace-nowrap" style={{ color: '#af544e' }}>EXIT</span>
-                              <div className="flex-1 border-t border-dashed" style={{ borderColor: '#e9afaf' }} />
+                              <div className="flex-1 border-t border-dashed" style={{ borderColor: '#fca5a5' }} />
+                              <span className="text-[8px] font-bold uppercase tracking-[0.15em] whitespace-nowrap" style={{ color: '#ef4444' }}>EXIT</span>
+                              <div className="flex-1 border-t border-dashed" style={{ borderColor: '#fca5a5' }} />
                             </div>
                             <div className="flex items-center justify-center" style={{ width: SIDE_PADDING }}>
-                              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M2 6H14M14 6L10 2M14 6L10 10" fill="none" stroke="#af544e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M2 6H14M14 6L10 2M14 6L10 10" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                             </div>
                           </div>
                         )}
@@ -493,10 +518,10 @@ export const SeatSelector = ({
                         <div className="relative flex items-center" style={{ gap: SEAT_GAP, marginBottom: SEAT_GAP }}>
                           {/* Windows */}
                           <div className="absolute" style={{ left: -SIDE_PADDING + 4, top: '50%', transform: 'translateY(-50%)' }}>
-                            <div className="rounded-[4px]" style={{ width: 10, height: 14, border: '1.5px solid #b4c0cc', background: '#d3dde8' }} />
+                            <div className="rounded-[4px]" style={{ width: 10, height: 14, border: '1.5px solid #b4c0cc', background: 'linear-gradient(180deg, #dce6f0 0%, #cad4e0 100%)' }} />
                           </div>
                           <div className="absolute" style={{ right: -SIDE_PADDING + 4, top: '50%', transform: 'translateY(-50%)' }}>
-                            <div className="rounded-[4px]" style={{ width: 10, height: 14, border: '1.5px solid #b4c0cc', background: '#d3dde8' }} />
+                            <div className="rounded-[4px]" style={{ width: 10, height: 14, border: '1.5px solid #b4c0cc', background: 'linear-gradient(180deg, #dce6f0 0%, #cad4e0 100%)' }} />
                           </div>
 
                           {/* Row number */}
@@ -526,7 +551,7 @@ export const SeatSelector = ({
                             } else if (isMySelection) {
                               const c = paxColor(activePaxId);
                               seatBg = c.bg; seatBorder = c.ring; textColor = '#fff';
-                              shadow = `0 0 0 2.5px ${c.ring}35`; transform = 'scale(1.1)';
+                              shadow = `0 0 0 2.5px ${c.ring}35, 0 3px 10px ${c.ring}30`; transform = 'scale(1.1)';
                             } else if (isOtherPax) {
                               const c = paxColor(owner);
                               seatBg = c.light; seatBorder = c.ring + '70'; textColor = c.bg; cursor = 'not-allowed';
@@ -578,7 +603,7 @@ export const SeatSelector = ({
                                       style={{
                                         bottom: '100%', left: '50%', transform: 'translateX(-50%)', marginBottom: 6,
                                         padding: '3px 8px', borderRadius: 6, background: '#1e293b', color: '#fff',
-                                        fontSize: 10, fontWeight: 600, zIndex: 50, boxShadow: '0 2px 6px rgba(14,34,56,0.18)',
+                                        fontSize: 10, fontWeight: 600, zIndex: 50, boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
                                       }}
                                     >
                                       {seat.seatNumber}
@@ -600,10 +625,19 @@ export const SeatSelector = ({
 
               {/* ═══ TAIL ═══ */}
               <svg viewBox={`0 0 ${fuselageW} 160`} className="w-full block" style={{ marginTop: -1 }} xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#dde1e8" />
+                    <stop offset="15%" stopColor="#f2f4f7" />
+                    <stop offset="50%" stopColor="#ffffff" />
+                    <stop offset="85%" stopColor="#f2f4f7" />
+                    <stop offset="100%" stopColor="#dde1e8" />
+                  </linearGradient>
+                </defs>
 
                 {/* Rear service band */}
-                <rect x={WALL_T} y="0" width={fuselageW - WALL_T * 2} height={SERVICE_H - 14} fill="#547c92" opacity="0.12" />
-                <rect x={WALL_T} y={SERVICE_H - 16} width={fuselageW - WALL_T * 2} height="2" fill="#547c92" opacity="0.2" />
+                <rect x={WALL_T} y="0" width={fuselageW - WALL_T * 2} height={SERVICE_H - 14} fill="#3b7ea1" opacity="0.12" />
+                <rect x={WALL_T} y={SERVICE_H - 16} width={fuselageW - WALL_T * 2} height="2" fill="#3b7ea1" opacity="0.2" />
 
                 {/* Rear lavatory icons */}
                 <g transform={`translate(${WALL_T + SIDE_PADDING + 4}, 6)`} opacity="0.35">
@@ -618,7 +652,7 @@ export const SeatSelector = ({
                 {/* Tail taper body */}
                 <path
                   d={`M ${WALL_T} ${SERVICE_H - 14} L ${WALL_T} ${SERVICE_H + 10} C ${WALL_T} 130, ${cx} 156, ${cx} 156 C ${cx} 156, ${fuselageW - WALL_T} 130, ${fuselageW - WALL_T} ${SERVICE_H + 10} L ${fuselageW - WALL_T} ${SERVICE_H - 14}`}
-                  fill="#ffffff" stroke="#9ca3af" strokeWidth={WALL_T} strokeLinejoin="round"
+                  fill="url(#tailG)" stroke="#9ca3af" strokeWidth={WALL_T} strokeLinejoin="round"
                 />
 
                 {/* Vertical stabilizer */}
@@ -645,7 +679,7 @@ export const SeatSelector = ({
 
         {/* ═══ Selected seats summary ═══ */}
         {segSeats.length > 0 && (
-          <div className="rounded-xl p-4 space-y-3" style={{ background: '#f0fdf4', border: '1px solid #cbf1d8' }}>
+          <div className="rounded-xl p-4 space-y-3" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Selected Seats</span>
               {totalCost > 0 && <span className="text-xs font-bold text-emerald-800">{formatCurrency(totalCost)}</span>}

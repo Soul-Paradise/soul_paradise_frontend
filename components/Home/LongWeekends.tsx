@@ -20,11 +20,15 @@ import {
   type LongWeekend,
 } from '@/lib/holidays';
 import { SectionHeader } from './SectionHeader';
-import { SOLIDS } from '@/components/Page/palette';
 import { waLink, type HeadingContent } from '@/lib/site-content-shared';
 
 /** Same palette as the Offers cards, one per card in turn. */
-const COLOURS = [SOLIDS.blue, SOLIDS.orange, SOLIDS.green, SOLIDS.purple];
+const GRADIENTS = [
+  'from-blue-500 to-indigo-600',
+  'from-orange-500 to-red-500',
+  'from-emerald-500 to-teal-600',
+  'from-purple-500 to-violet-600',
+];
 
 /** "21 – 24 Nov", or "25 Dec – 3 Jan" across months (weekdays are in the strip). */
 function dateRange(start: string, end: string): string {
@@ -50,7 +54,7 @@ export function LongWeekends({ heading, whatsappNumber }: { heading: HeadingCont
         <SectionHeader eyebrow={heading.eyebrow} title={heading.title} subtitle={heading.subtitle} />
         <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {weekends.map((w, i) => (
-            <WeekendCard key={w.start} weekend={w} colour={COLOURS[i % COLOURS.length]} whatsappNumber={whatsappNumber} />
+            <WeekendCard key={w.start} weekend={w} gradient={GRADIENTS[i % GRADIENTS.length]} whatsappNumber={whatsappNumber} />
           ))}
         </div>
       </div>
@@ -60,11 +64,11 @@ export function LongWeekends({ heading, whatsappNumber }: { heading: HeadingCont
 
 function WeekendCard({
   weekend: w,
-  colour,
+  gradient,
   whatsappNumber,
 }: {
   weekend: LongWeekend;
-  colour: string;
+  gradient: string;
   whatsappNumber: string;
 }) {
   const inDays = daysUntil(w.start);
@@ -98,11 +102,15 @@ function WeekendCard({
   ];
 
   return (
-    <article className="group/card flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-(--color-peace) shadow-sm ring-1 ring-(--color-tertiary-button) transition-all hover:shadow-xl sm:w-auto">
+    <article className="group/card flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-(--color-peace) shadow-sm ring-1 ring-(--color-tertiary-button) transition-all hover:-translate-y-1 hover:shadow-xl sm:w-auto">
       {/* Headline: the break itself */}
-      <div className={`relative overflow-hidden ${colour} p-5 text-white`}>
+      <div className={`relative overflow-hidden bg-gradient-to-br ${gradient} p-5 text-white`}>
+        {/* Soft decorative circles, like a sports-ticket stub */}
+        <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10 transition-transform duration-500 group-hover/card:scale-125" />
+        <span className="pointer-events-none absolute -bottom-10 right-10 h-20 w-20 rounded-full bg-white/10" />
+
         <div className="relative flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
             <CalendarDays className="h-3.5 w-3.5" />
             {range}
           </span>
@@ -136,10 +144,10 @@ function WeekendCard({
               key={tab}
               href={`/?tab=${tab}&${query}#booking`}
               aria-label={`${aria} for ${w.holiday.name}, ${shortDate(w.start)} to ${shortDate(w.end)}`}
-              className="group flex items-center gap-3 rounded-lg border border-(--color-tertiary-button) px-3 py-2.5 transition hover:border-(--color-links) hover:bg-(--color-primary-tint)"
+              className="group flex items-center gap-3 rounded-lg border border-(--color-tertiary-button) px-3 py-2.5 transition hover:border-(--color-links) hover:bg-(--color-links)/5"
             >
               <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${colour} text-white shadow-sm transition-transform`}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-white shadow-sm transition-transform group-hover:scale-110`}
               >
                 <Icon className="h-4 w-4" />
               </span>
@@ -192,8 +200,8 @@ function DayStrip({ weekend: w }: { weekend: LongWeekend }) {
         const cls = isHoliday
           ? 'bg-white text-(--color-foreground) shadow-sm'
           : leave.has(d)
-            ? 'border border-dashed border-white/80 text-white'
-            : 'bg-black/20 text-white';
+            ? 'bg-white/10 text-white ring-1 ring-inset ring-white/70 [background-image:repeating-linear-gradient(45deg,transparent_0_4px,rgba(255,255,255,0.18)_4px_8px)]'
+            : 'bg-white/20 text-white';
         return (
           <span
             key={d}

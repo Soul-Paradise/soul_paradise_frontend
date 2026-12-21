@@ -363,7 +363,7 @@ function OrdersContent() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(key)}
-              className={`group flex items-center gap-3 rounded-2xl bg-(--color-peace) p-4 text-left shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-5 ${
+              className={`group flex items-center gap-3 rounded-2xl bg-(--color-peace) p-4 text-left shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl sm:p-5 ${
                 active
                   ? 'ring-2 ring-(--color-links)'
                   : 'ring-1 ring-(--color-tertiary-button)'
@@ -591,7 +591,7 @@ function BookingList({
 function CardShell({ tab, children }: { tab: TabKey; children: React.ReactNode }) {
   const { icon, accent } = TAB_BY_KEY[tab];
   return (
-    <article className="group flex gap-4 rounded-2xl bg-(--color-peace) p-5 shadow-sm ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:shadow-md sm:p-6">
+    <article className="group flex gap-4 rounded-2xl bg-(--color-peace) p-5 shadow-sm ring-1 ring-(--color-tertiary-button) transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:p-6">
       <span className="hidden sm:block">
         <IconTile icon={icon} accent={accent} />
       </span>

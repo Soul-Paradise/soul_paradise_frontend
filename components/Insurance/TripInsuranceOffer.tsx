@@ -27,7 +27,7 @@ export function TripInsuranceOfferCard({ service, bookingId }: { service: 'FLIGH
   if (!offer) return null;
   const n = offer.travellers.length;
   return (
-    <section className="rounded-2xl border border-purple-200 bg-purple-50 p-5 sm:p-6 shadow-sm">
+    <section className="rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 to-white p-5 sm:p-6 shadow-sm">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white">

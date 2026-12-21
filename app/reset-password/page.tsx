@@ -106,7 +106,7 @@ function ResetPasswordForm() {
         </form>
       ) : (
         // Without a token there is nothing to submit: explain and offer a fresh link.
-        <div className="rounded-xl border border-(--color-danger)/30 bg-(--color-danger-tint) p-4">
+        <div className="rounded-xl border border-(--color-danger)/30 bg-(--color-danger)/5 p-4">
           <p className="text-sm font-semibold text-(--color-danger)">This reset link is invalid or has expired.</p>
           <p className="mt-1 text-sm text-(--color-inactive)">
             Reset links work once and expire after an hour. Request a new one to continue.

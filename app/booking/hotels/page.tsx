@@ -602,7 +602,7 @@ function Sidebar({
       {/* See Map View */}
       <button
         onClick={onShowMap}
-        className="w-full h-12 flex items-center justify-center gap-2 rounded-2xl border border-(--color-tertiary-button) shadow-sm transition-all group relative overflow-hidden"
+        className="w-full h-12 flex items-center justify-center gap-2 rounded-2xl border border-(--color-tertiary-button) shadow-sm transition-all hover:brightness-[0.97] group relative overflow-hidden"
       >
         {/* Stylized map illustration */}
         <svg
@@ -654,21 +654,23 @@ function Sidebar({
           {/* Navigation route (dashed red) */}
           <path
             d="M20 40 Q55 32 90 22 Q130 16 180 12"
-            stroke="#9E4022"
+            stroke="#EF5A24"
             strokeWidth="1.5"
             strokeDasharray="3 2"
             fill="none"
             opacity="0.7"
           />
-          <circle cx="180" cy="12" r="2" fill="#9E4022" opacity="0.75" />
+          <circle cx="180" cy="12" r="2" fill="#EF5A24" opacity="0.75" />
         </svg>
         {/* Soft white scrim so label stays readable */}
-        <span className="absolute inset-0 bg-white/60 group-hover:bg-white/50 transition-colors" />
+        <span className="absolute inset-0 bg-white/30 group-hover:bg-white/20 transition-colors" />
         <MapPin
           className="w-4 h-4 text-(--color-accent) relative z-10"
+          style={{ filter: 'drop-shadow(0 1px 1px rgba(255,255,255,0.9))' }}
         />
         <span
           className="font-bold text-sm text-(--color-ink) tracking-wide relative z-10"
+          style={{ textShadow: '0 1px 2px rgba(255,255,255,0.95)' }}
         >
           SEE MAP VIEW
         </span>

@@ -28,17 +28,25 @@ export default function AuthLayout({
 }) {
   return (
     <div className="flex h-[calc(100vh-var(--staging-h))] max-h-[calc(100vh-var(--staging-h))] bg-(--color-background)">
-      {/* Video, dimmed evenly; the logo sits on a plain white card */}
+      {/* Video, dimmed evenly so the logo reads clearly on any frame */}
       <div className="relative hidden overflow-hidden lg:flex lg:flex-3">
         <BackgroundVideo src={video} />
         <div className="pointer-events-none absolute inset-0 bg-black/35" aria-hidden="true" />
         <LogoLink
+          tone="dark"
           className="absolute left-8 top-6 z-10"
-          imgClassName="h-28 xl:h-32 rounded-2xl bg-white p-3"
+          imgClassName="h-28 xl:h-32 [filter:drop-shadow(0_0_3px_rgba(255,255,255,0.95))_drop-shadow(0_0_12px_rgba(255,255,255,0.8))]"
         />
       </div>
 
       <div className="relative flex-2 overflow-y-auto">
+        {/* Soft colour behind the card, clipped to the panel: unclipped, the
+            off-edge blobs add empty scroll area to the panel. */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <span className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-400/15 blur-3xl" />
+          <span className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-orange-400/10 blur-3xl" />
+        </div>
+
         {/* No video on small screens, so the logo sits above the form there */}
         <LogoLink className="absolute left-4 top-3 z-10 sm:left-6 sm:top-4 lg:hidden" />
 
@@ -82,7 +90,7 @@ function LogoLink({
       aria-label="Soul Paradise home"
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
-      className={`block w-fit select-none transition-transform duration-200 ${className}`}
+      className={`block w-fit select-none transition-transform duration-200 hover:scale-105 active:scale-95 ${className}`}
     >
       <BrandLogo draggable={false} tone={tone} className={`pointer-events-none w-auto ${imgClassName}`} />
     </Link>

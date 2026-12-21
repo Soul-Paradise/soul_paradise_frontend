@@ -45,9 +45,9 @@ export function NewsletterSignup() {
   };
 
   return (
-    <div className="mb-12 flex flex-col gap-6 rounded-2xl bg-(--color-ink-soft) p-6 ring-1 ring-white/10 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+    <div className="mb-12 flex flex-col gap-6 rounded-2xl bg-white/5 p-6 ring-1 ring-white/10 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
       <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--color-links) text-white shadow-lg">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-(--color-links) to-(--color-accent-light) text-white shadow-lg shadow-blue-500/20">
           <Mail className="h-6 w-6" />
         </span>
         <div>
@@ -77,12 +77,12 @@ export function NewsletterSignup() {
             disabled={submitting}
             aria-invalid={status.kind === 'error'}
             aria-describedby="newsletter-status"
-            className="h-12 w-full min-w-0 flex-1 rounded-full bg-(--color-ink-raised) px-5 text-base text-white placeholder:text-white/50 ring-1 ring-white/15 transition outline-none focus:bg-(--color-ink-raised-hover) focus:ring-2 focus:ring-(--color-links) disabled:opacity-60 aria-invalid:ring-red-400"
+            className="h-12 w-full min-w-0 flex-1 rounded-full bg-white/10 px-5 text-base text-white placeholder:text-white/50 ring-1 ring-white/15 transition outline-none focus:bg-white/15 focus:ring-2 focus:ring-(--color-links) disabled:opacity-60 aria-invalid:ring-red-400"
           />
           <button
             type="submit"
             disabled={submitting}
-            className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-(--color-links) px-6 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:bg-(--color-secondary-button) disabled:opacity-70"
+            className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-(--color-links) px-6 text-sm font-semibold text-white shadow-lg shadow-blue-500/30 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 disabled:translate-y-0 disabled:opacity-70"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Subscribe

@@ -38,7 +38,7 @@ const BookingTabsInner = () => {
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4">
-      <div className="bg-white rounded-2xl overflow-visible" style={{ boxShadow: '0 2px 6px rgba(14,34,56,0.18)' }}>
+      <div className="bg-white rounded-2xl overflow-visible" style={{ boxShadow: '0 25px 60px rgba(0,0,0,0.45)' }}>
         {/* Tabs: icon tile + label; the active tile fills with the tab's accent */}
         <div className="border-b border-gray-100 overflow-x-auto scrollbar-hide rounded-t-2xl px-2 sm:px-4">
           <div className="flex gap-1">

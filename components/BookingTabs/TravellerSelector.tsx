@@ -190,7 +190,7 @@ export const TravellerSelector = ({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="mt-4 w-full py-2 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:bg-(--color-secondary-button) transition-opacity"
+            className="mt-4 w-full py-2 bg-(--color-links) text-white text-sm font-semibold rounded-md hover:opacity-90 transition-opacity"
           >
             Done
           </button>

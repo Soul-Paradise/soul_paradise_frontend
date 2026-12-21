@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, FileText, HelpCircle, Mail, MapPin, type LucideIcon } from 'lucide-react';
 import { PageHero } from './PageHero';
 import { LegalToc } from './LegalToc';
-import { SOLIDS, ACCENT_CYCLE } from './palette';
+import { GRADIENTS, ACCENT_CYCLE } from './palette';
 import type { LegalDocument, LegalLink, LegalSection } from '@/lib/legal-api';
 import type { ContactContent } from '@/lib/site-content-shared';
 
@@ -114,8 +114,8 @@ export function LegalPage({
             >
               <header className="flex items-start gap-4">
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                    SOLIDS[ACCENT_CYCLE[i % ACCENT_CYCLE.length]]
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${
+                    GRADIENTS[ACCENT_CYCLE[i % ACCENT_CYCLE.length]]
                   } text-sm font-extrabold text-white shadow-md`}
                 >
                   {String(section.number).padStart(2, '0')}
@@ -129,7 +129,7 @@ export function LegalPage({
                   </p>
                 ))}
                 {section.subsections?.map((sub, idx) => (
-                  <div key={idx} className="rounded-xl border-l-4 border-(--color-links) bg-(--color-primary-tint) p-4">
+                  <div key={idx} className="rounded-xl border-l-4 border-(--color-links) bg-(--color-links)/5 p-4">
                     <h3 className="font-semibold text-(--color-foreground)">{sub.title}</h3>
                     <p className="mt-1 leading-relaxed text-(--color-inactive)">{sub.content}</p>
                   </div>
@@ -139,10 +139,11 @@ export function LegalPage({
           ))}
 
           {/* Help card */}
-          <section className="relative overflow-hidden rounded-2xl bg-(--color-ink) p-6 text-white shadow-lg sm:p-8">
+          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-(--color-ink-soft) to-(--color-ink) p-6 text-white shadow-lg sm:p-8">
+            <span className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10" />
             <Icon className="pointer-events-none absolute -bottom-6 right-6 h-32 w-32 text-white/5" />
             <div className="relative flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-(--color-ink-raised-hover)">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
                 <HelpCircle className="h-6 w-6" />
               </span>
               <h2 className="text-xl font-bold sm:text-2xl">{help.title}</h2>
@@ -169,7 +170,7 @@ export function LegalPage({
             </div>
             <Link
               href="/contact"
-              className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-(--color-primary-button) transition hover:shadow-lg"
+              className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-(--color-primary-button) transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               Visit our Contact page for more ways to reach us
               <ArrowRight className="h-4 w-4" />

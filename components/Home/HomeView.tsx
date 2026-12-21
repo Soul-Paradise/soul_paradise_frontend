@@ -1,6 +1,5 @@
 'use client';
 
-import { SOLIDS, type Accent } from '@/components/Page/palette';
 import { useState, useEffect } from 'react';
 import { BookingTabs, MobileBookingTabs } from '@/components/BookingTabs';
 import {
@@ -17,16 +16,21 @@ type HomeHero = NonNullable<HomeSections['hero']>;
 /** Hero photo with the same overlay and slow zoom as the other pages' heroes. */
 function HeroBackdrop({ hero }: { hero: HomeHero }) {
   return (
-    <div className="absolute inset-0 overflow-hidden bg-(--color-ink)" aria-hidden="true">
-      {/* No photo set in the media library: plain navy. */}
-      {hero.image && (
+    <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-(--color-ink-soft) via-(--color-ink) to-(--color-ink)" aria-hidden="true">
+      {hero.image ? (
         <div
           className="animate-hero-zoom absolute inset-0"
           style={{ backgroundImage: `url(${hero.image})`, backgroundSize: 'cover', backgroundPosition: hero.imagePosition || 'center' }}
         />
+      ) : (
+        // No photo set in the media library: the navy hero with soft glows.
+        <>
+          <span className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
+          <span className="absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl" />
+        </>
       )}
-      {/* One even tint, so the white text reads on any photo */}
-      {hero.image && <div className="absolute inset-0 bg-black/50" />}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/30 to-transparent" />
     </div>
   );
 }
@@ -67,6 +71,15 @@ interface Offer {
   validFrom: string | null;
   validUntil: string | null;
 }
+
+const COLOR_GRADIENTS: Record<string, string> = {
+  blue: 'from-blue-500 to-indigo-600',
+  green: 'from-emerald-500 to-teal-600',
+  orange: 'from-orange-500 to-red-500',
+  purple: 'from-purple-500 to-violet-600',
+  teal: 'from-teal-500 to-cyan-600',
+  pink: 'from-pink-500 to-rose-600',
+};
 
 const CATEGORY_LABELS: Record<OfferCategory, string> = {
   ALL_OFFERS: 'All Offers',
@@ -140,9 +153,9 @@ export function HomeView({ content }: { content: SiteContent<'home'> }) {
             {filteredOffers.map((offer) => (
               <div
                 key={offer.id}
-                className={`${SOLIDS[offer.colorTheme as Accent] ?? SOLIDS.blue} rounded-2xl p-5 text-white cursor-pointer hover:shadow-xl transition-all`}
+                className={`bg-gradient-to-br ${COLOR_GRADIENTS[offer.colorTheme] ?? COLOR_GRADIENTS.blue} rounded-2xl p-5 text-white cursor-pointer hover:shadow-xl transition-all hover:-translate-y-1`}
               >
-                <span className="text-[11px] font-bold uppercase tracking-wider bg-black/20 px-2 py-1 rounded-full">
+                <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2 py-1 rounded-full">
                   {CATEGORY_LABELS[offer.category]}
                 </span>
                 <h3 className="text-lg font-bold mt-3 mb-1">{offer.title}</h3>

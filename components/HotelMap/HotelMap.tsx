@@ -35,7 +35,7 @@ function fmt(amount: number, currency = 'INR'): string {
 
 // ── Custom price-pin icon (matches screenshot style) ──
 function makePriceIcon(label: string, selected: boolean, soldOut: boolean): L.DivIcon {
-  const bg = soldOut ? '#9ca3af' : selected ? '#0E2238' : '#9E4022';
+  const bg = soldOut ? '#9ca3af' : selected ? '#0E2238' : '#EF5A24';
   const html = `
     <div style="
       position: relative;
@@ -177,7 +177,7 @@ export default function HotelMap({
                   <div className="font-bold text-sm text-gray-900 leading-tight">{h.name}</div>
                   <div className="flex gap-0.5 mt-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <span key={i} style={{ color: i < h.starRating ? '#eccf77' : '#e5e7eb', fontSize: 10 }}>★</span>
+                      <span key={i} style={{ color: i < h.starRating ? '#facc15' : '#e5e7eb', fontSize: 10 }}>★</span>
                     ))}
                   </div>
                   {h.rate && (

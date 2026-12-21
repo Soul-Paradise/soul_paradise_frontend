@@ -108,9 +108,9 @@ export const SSRSelector = ({
           icon: <BaggageIcon />,
           options: baggageOptions,
           singleSelect: true,
-          color: '#5e43a0',
+          color: '#7c3aed',
           bgColor: '#f5f3ff',
-          borderColor: '#c3bae9',
+          borderColor: '#c4b5fd',
         },
         {
           key: 'meals',
@@ -119,9 +119,9 @@ export const SSRSelector = ({
           icon: <MealIcon />,
           options: mealOptions,
           singleSelect: false,
-          color: '#ad5d3e',
+          color: '#ea580c',
           bgColor: '#fff7ed',
-          borderColor: '#ecc095',
+          borderColor: '#fdba74',
         },
         {
           key: 'priority',
@@ -130,9 +130,9 @@ export const SSRSelector = ({
           icon: <PriorityIcon />,
           options: priorityOptions,
           singleSelect: true,
-          color: '#376b90',
+          color: '#0284c7',
           bgColor: '#f0f9ff',
-          borderColor: '#9bcfea',
+          borderColor: '#7dd3fc',
         },
         {
           key: 'sports',
@@ -141,9 +141,9 @@ export const SSRSelector = ({
           icon: <SportsIcon />,
           options: sportsOptions,
           singleSelect: false,
-          color: '#3b765c',
+          color: '#059669',
           bgColor: '#ecfdf5',
-          borderColor: '#97debf',
+          borderColor: '#6ee7b7',
         },
         {
           key: 'fastForward',
@@ -152,9 +152,9 @@ export const SSRSelector = ({
           icon: <FastForwardIcon />,
           options: fastForwardOptions,
           singleSelect: true,
-          color: '#a56e41',
+          color: '#d97706',
           bgColor: '#fffbeb',
-          borderColor: '#efd589',
+          borderColor: '#fcd34d',
         },
       ].filter((c) => c.options.length > 0),
     [baggageOptions, mealOptions, priorityOptions, sportsOptions, fastForwardOptions],
@@ -258,9 +258,9 @@ export const SSRSelector = ({
                     fontSize: 12,
                     fontWeight: isActive ? 700 : 500,
                     borderRadius: 10,
-                    border: `1.5px solid ${isActive ? '#486faf' : '#e5e7eb'}`,
+                    border: `1.5px solid ${isActive ? '#3b82f6' : '#e5e7eb'}`,
                     background: isActive ? '#eff6ff' : '#fafafa',
-                    color: isActive ? '#26448e' : '#6b7280',
+                    color: isActive ? '#1d4ed8' : '#6b7280',
                   }}
                 >
                   {seg ? `${seg.from} → ${seg.to}` : `Segment ${idx + 1}`}
@@ -285,7 +285,7 @@ export const SSRSelector = ({
                 height="16"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#376b90"
+                stroke="#0284c7"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -334,10 +334,10 @@ export const SSRSelector = ({
                       fontSize: 12,
                       fontWeight: isActive ? 700 : 500,
                       borderRadius: 50,
-                      border: `2px solid ${isActive ? '#486faf' : '#e5e7eb'}`,
+                      border: `2px solid ${isActive ? '#3b82f6' : '#e5e7eb'}`,
                       background: isActive ? '#eff6ff' : '#fff',
-                      color: isActive ? '#26448e' : '#6b7280',
-                      boxShadow: isActive ? '0 0 0 3px #1F448020' : 'none',
+                      color: isActive ? '#1d4ed8' : '#6b7280',
+                      boxShadow: isActive ? '0 0 0 3px #3b82f620' : 'none',
                     }}
                   >
                     <span
@@ -346,7 +346,7 @@ export const SSRSelector = ({
                         width: 26,
                         height: 26,
                         borderRadius: '50%',
-                        background: isActive ? '#486faf' : '#d1d5db',
+                        background: isActive ? '#3b82f6' : '#d1d5db',
                         color: '#fff',
                         fontSize: 11,
                         fontWeight: 700,
@@ -385,7 +385,7 @@ export const SSRSelector = ({
         {selectedSSR.length > 0 && (
           <div
             className="rounded-xl p-4 space-y-2"
-            style={{ background: '#f0fdf4', border: '1px solid #cbf1d8' }}
+            style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
@@ -412,7 +412,7 @@ export const SSRSelector = ({
                         style={{
                           fontSize: 9,
                           fontWeight: 700,
-                          background: '#486faf',
+                          background: '#3b82f6',
                         }}
                       >
                         {sel.paxId}
@@ -573,8 +573,8 @@ function MealGrid({
               className="h-20 flex items-center justify-center"
               style={{
                 background: selected
-                  ? `${color}15`
-                  : '#fef3c7',
+                  ? `linear-gradient(135deg, ${color}15, ${color}08)`
+                  : 'linear-gradient(135deg, #fef3c7 0%, #ffedd5 100%)',
               }}
             >
               {opt.mealImage ? (
@@ -596,7 +596,7 @@ function MealGrid({
                   height="28"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke={selected ? color : '#a56e41'}
+                  stroke={selected ? color : '#d97706'}
                   strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"

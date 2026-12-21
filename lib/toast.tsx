@@ -12,26 +12,26 @@ interface ToastOptions {
 const styles: Record<ToastType, any> = {
   success: {
     icon: CheckCircle,
-    border: "bg-green-600",
-    bg: "bg-green-50",
+    border: "from-green-400 to-emerald-600",
+    bg: "bg-green-50/70",
     text: "text-green-900",
   },
   error: {
     icon: XCircle,
-    border: "bg-red-600",
-    bg: "bg-red-50",
+    border: "from-red-400 to-rose-600",
+    bg: "bg-red-50/70",
     text: "text-red-900",
   },
   warning: {
     icon: AlertTriangle,
-    border: "bg-yellow-600",
-    bg: "bg-yellow-50",
+    border: "from-yellow-400 to-orange-500",
+    bg: "bg-yellow-50/70",
     text: "text-yellow-900",
   },
   info: {
     icon: Info,
-    border: "bg-blue-600",
-    bg: "bg-blue-50",
+    border: "from-blue-400 to-indigo-600",
+    bg: "bg-blue-50/70",
     text: "text-blue-900",
   },
 };
@@ -48,12 +48,12 @@ export const showToast = ({
       className={`
         ${t.visible ? "animate-slide-in" : "animate-slide-out"}
         relative w-[360px] overflow-hidden rounded-xl
-        ${bg}
+        backdrop-blur-md ${bg}
         shadow-xl ring-1 ring-black/5
       `}
     >
-      {/* Accent */}
-      <div className={`h-1 w-full ${border}`} />
+      {/* Gradient Accent */}
+      <div className={`h-1 w-full bg-gradient-to-r ${border}`} />
 
       <div className="flex gap-3 p-4">
         <Icon className={`h-6 w-6 ${text}`} />
@@ -78,7 +78,7 @@ export const showToast = ({
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 h-[2px] w-full bg-gray-200">
         <div
-          className={`h-full ${border} animate-toast-progress`}
+          className={`h-full bg-gradient-to-r ${border} animate-toast-progress`}
         />
       </div>
     </div>
