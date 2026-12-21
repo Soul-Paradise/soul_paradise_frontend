@@ -3,6 +3,7 @@
 import { moneyDigits } from '@/lib/money';
 import { useState } from 'react';
 import { FilterCheckbox, FilterPanel, FilterSection, filterChip } from '@/components/Results/ui';
+import { cabinName } from '@/lib/cabin';
 import type { FlightFacets } from '@/lib/flights-api';
 import type { QueryParams } from '@/lib/results-api';
 import type { SortOption } from './SortTabs';
@@ -13,6 +14,8 @@ import type { SortOption } from './SortTabs';
  */
 export interface FilterState {
   stops: Set<number>;
+  /** Travel class codes (E, PE, B, F). */
+  cabins: Set<string>;
   departureTimeRanges: Set<string>;
   arrivalTimeRanges: Set<string>;
   airlines: Set<string>;
@@ -24,6 +27,7 @@ export interface FilterState {
 export function createEmptyFilterState(): FilterState {
   return {
     stops: new Set(),
+    cabins: new Set(),
     departureTimeRanges: new Set(),
     arrivalTimeRanges: new Set(),
     airlines: new Set(),
@@ -35,6 +39,7 @@ export function createEmptyFilterState(): FilterState {
 export function hasActiveFlightFilters(f: FilterState): boolean {
   return (
     f.stops.size > 0 ||
+    f.cabins.size > 0 ||
     f.departureTimeRanges.size > 0 ||
     f.arrivalTimeRanges.size > 0 ||
     f.airlines.size > 0 ||
@@ -48,6 +53,7 @@ export function flightFilterQuery(f: FilterState, sort: SortOption): QueryParams
   return {
     sort: sort === 'cheapest' ? undefined : sort,
     stops: [...f.stops],
+    cabins: [...f.cabins],
     dep: [...f.departureTimeRanges],
     arr: [...f.arrivalTimeRanges],
     airlines: [...f.airlines],
@@ -138,6 +144,9 @@ export const FilterSidebar = ({
 
   const visibleAirlines = showAllAirlines ? facets.airlines : facets.airlines.slice(0, 5);
   const visibleAirports = showAllAirports ? facets.connectingAirports : facets.connectingAirports.slice(0, 5);
+  // With a single class there is nothing to choose, unless it is ticked already.
+  const cabins = facets.cabins ?? [];
+  const showCabins = cabins.length > 1 || filterState.cabins.size > 0;
   const sliderValue = filterState.maxPrice ?? facets.maxPrice;
 
   return (
@@ -163,6 +172,25 @@ export const FilterSidebar = ({
           })}
         </div>
       </FilterSection>
+
+      {/* Travel class: a search for one class can also bring back others. No
+          prices: those few fares are not that class's cheapest. */}
+      {showCabins && (
+        <FilterSection title="Class">
+          {cabins.map((c) => (
+            <FilterCheckbox
+              key={c.code}
+              checked={filterState.cabins.has(c.code)}
+              onChange={() => onFilterChange({ ...filterState, cabins: toggleSetValue(filterState.cabins, c.code) })}
+              label={
+                <span>
+                  {cabinName(c.code)} <span className="text-(--color-inactive)">({c.count})</span>
+                </span>
+              }
+            />
+          ))}
+        </FilterSection>
+      )}
 
       {/* No "Refundable flights only" filter: it keyed off Benzy's yes/no
           Refundable flag, which can contradict the airline's fare rules. */}

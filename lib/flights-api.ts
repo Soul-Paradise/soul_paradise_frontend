@@ -75,6 +75,8 @@ export interface FlightResult {
 /** Sidebar options for one leg, computed server-side from the whole search. */
 export interface FlightFacets {
   stops: Array<{ stops: number; cheapest: number }>;
+  /** Classes in the results; missing from an older API. */
+  cabins?: Array<{ code: string; count: number }>;
   airlines: Array<{ code: string; name: string; count: number; cheapest: number }>;
   connectingAirports: Array<{ code: string; name: string; count: number }>;
   minPrice: number;
