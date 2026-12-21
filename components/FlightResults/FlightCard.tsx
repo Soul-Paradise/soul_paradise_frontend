@@ -1,12 +1,13 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { AirlineLogo } from '@/components/AirlineLogo';
 import { useAccordion } from '@/lib/accordion';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { splitBaggage, type FlightResult } from '@/lib/flights-api';
 import { FlightDetails } from './FlightDetails';
-import { BookButton, RESULT_CARD } from '@/components/Results/ui';
+import { BookButton, GrossNetPrice, RESULT_CARD } from '@/components/Results/ui';
 
 interface FlightCardProps {
   flight: FlightResult;
@@ -57,7 +58,7 @@ function formatCurrency(amount: number, currency: string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -302,11 +303,12 @@ export const FlightCard = ({
 
           {/* Price: bottom-left on phones */}
           <div className="order-4 mr-auto sm:mr-0 text-left sm:text-right flex-shrink-0">
-            <div
-              className={`${selectionMode ? 'text-base' : 'text-lg'} font-bold text-gray-900 leading-tight whitespace-nowrap`}
-            >
-              {formatCurrency(flight.grossFare, currency)}
-            </div>
+            <GrossNetPrice
+              stacked={selectionMode}
+              className={selectionMode ? 'text-base' : 'text-lg'}
+              gross={formatCurrency(flight.grossFare, currency)}
+              net={flight.netPrice === undefined ? undefined : formatCurrency(flight.netPrice, currency)}
+            />
           </div>
 
           {/* Action button */}

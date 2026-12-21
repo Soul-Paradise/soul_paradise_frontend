@@ -1,4 +1,5 @@
 'use client';
+import { moneyDigits } from '@/lib/money';
 import { TripInsuranceOfferCard } from '@/components/Insurance/TripInsuranceOffer';
 
 import { AirlineLogo } from '@/components/AirlineLogo';
@@ -56,7 +57,7 @@ function formatCurrency(amount: number, currency: string) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 

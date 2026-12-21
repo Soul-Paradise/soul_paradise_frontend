@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useAccordion } from '@/lib/accordion';
 import { GstDetailsSection, validateGst, type GstDetails } from '@/components/FlightBookingDetails/GstDetailsSection';
@@ -48,15 +49,8 @@ interface StashedBookingContext {
   }>;
 }
 
-interface CancellationRule {
-  value: number;
-  start: string;
-  end: string;
-}
-
 interface CancellationPolicy {
   text: string | null;
-  rules: CancellationRule[] | null;
 }
 
 interface StashedPricing {
@@ -65,9 +59,7 @@ interface StashedPricing {
   baseRate: number;
   perRoomRates: Array<{ baseRate: number; totalRate: number }>;
   currency: string;
-  taxes: Array<{ amount: number; description: string | null }>;
-  discounts: Array<{ amount: number; description: string | null }>;
-  tcsOnTotal: number;
+  netPrice?: number;
   refundable: boolean;
   boardBasis: string | null;
   payAtHotel: boolean;
@@ -167,7 +159,7 @@ function fmt(amount: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -956,8 +948,14 @@ function HotelBookPageInner() {
           <div className="bg-white rounded-2xl border border-(--color-tertiary-button) shadow-sm p-5 sticky top-4">
             <h3 className="font-bold text-slate-800 text-base mb-3 pb-3 border-b border-gray-200">Fare Summary</h3>
 
+            {pricing.netPrice != null && (
+              <div className="flex justify-between text-sm py-1.5 text-gray-500">
+                <span>Net Price</span>
+                <span>{fmt(pricing.netPrice, pricing.currency)}</span>
+              </div>
+            )}
             <DisclosureRow
-              label="Room Rate"
+              label="Gross Price"
               amount={pricing.totalRate}
               currency={pricing.currency}
             />

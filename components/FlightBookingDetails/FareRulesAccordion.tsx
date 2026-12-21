@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { useState } from 'react';
 import type { FareRule, FareRuleAmount } from '@/lib/flights-api';
 
@@ -32,7 +33,7 @@ function renderAmount(amount: FareRuleAmount, currency?: string) {
       {new Intl.NumberFormat('en-IN', {
         style: 'currency',
         currency: currency || 'INR',
-        maximumFractionDigits: 0,
+        ...moneyDigits(amount),
       }).format(amount)}
     </span>
   );

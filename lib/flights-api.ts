@@ -42,8 +42,10 @@ export interface FlightResult {
   connections: FlightConnection[];
   cabin: string;
   refundable: boolean;
-  /** The final price. The site never receives supplier figures. */
+  /** What the customer pays. The site never receives supplier figures. */
   grossFare: number;
+  /** Net Fare, shown for reference. */
+  netPrice?: number;
   currency: string;
   baggage: string | null;
   amenities: string;
@@ -325,7 +327,8 @@ export interface FlightPricingResponse {
   segments: SegmentDetail[];
   fareBreakdown: FareBreakdownItem[];
   totalFare: {
-    gross: number; // the final price
+    gross: number; // what the customer pays
+    net?: number; // Net Fare, for reference
     currency: string;
   };
   fareRules: FareRule[];

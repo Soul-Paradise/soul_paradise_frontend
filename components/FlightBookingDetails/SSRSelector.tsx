@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { useState, useMemo } from 'react';
 import type { SSROption, SSRSelection, SegmentDetail } from '@/lib/flights-api';
 
@@ -19,7 +20,7 @@ function formatCurrency(amount: number) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 

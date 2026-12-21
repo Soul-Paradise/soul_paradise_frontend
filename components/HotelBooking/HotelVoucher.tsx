@@ -1,4 +1,5 @@
 'use client';
+import { moneyDigits } from '@/lib/money';
 import { TripInsuranceOfferCard } from '@/components/Insurance/TripInsuranceOffer';
 
 import { useState } from 'react';
@@ -85,7 +86,7 @@ function fmt(amount: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 

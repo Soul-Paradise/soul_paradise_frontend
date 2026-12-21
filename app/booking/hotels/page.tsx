@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits, roundPaise } from '@/lib/money';
 import { useCallback, useEffect, useState, Suspense, useMemo } from 'react';
 import { Pagination, ResultsBusy } from '@/components/Results/Pagination';
 import type { ResultPage } from '@/lib/results-api';
@@ -78,6 +79,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1
 
 interface HotelRate {
   total: number;
+  netPrice?: number;
   baseRate: number;
   currency: string;
 }
@@ -162,7 +164,7 @@ function fmt(amount: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -238,7 +240,7 @@ function HotelCard({
   const hasSavings = baseRate > total && total > 0;
   const savings = hasSavings ? baseRate - total : 0;
   // Benzy's rate.total is the whole stay for all rooms, taxes included.
-  const perNight = total > 0 && nights > 0 ? Math.round(total / nights) : 0;
+  const perNight = total > 0 && nights > 0 ? roundPaise(total / nights) : 0;
   const roomCount = (() => {
     try { const r = JSON.parse(roomsParam); return Array.isArray(r) && r.length > 0 ? r.length : 1; } catch { return 1; }
   })();
@@ -372,6 +374,9 @@ function HotelCard({
                   <div className="text-xs text-gray-500 line-through">{fmt(baseRate, currency)}</div>
                 )}
                 <div className="text-2xl font-bold text-gray-900">{fmt(total, currency)}</div>
+                {hotel.rate.netPrice != null && (
+                  <div className="text-sm text-gray-700">Net Price: {fmt(hotel.rate.netPrice, currency)}</div>
+                )}
                 <div className="text-xs text-gray-500">
                   for {nights} night{nights !== 1 ? 's' : ''}{roomCount > 1 ? `, ${roomCount} rooms` : ''} · incl. taxes
                 </div>
@@ -495,6 +500,9 @@ function CompactHotelCard({
                   <span className="text-[10px] text-gray-500 line-through mr-1">{fmt(baseRate, currency)}</span>
                 )}
                 <span className="text-sm font-bold text-gray-900">{fmt(total, currency)}</span>
+                {hotel.rate.netPrice != null && (
+                  <div className="text-[10px] text-gray-600">Net Price: {fmt(hotel.rate.netPrice, currency)}</div>
+                )}
                 {hasSavings && (
                   <div className="text-[10px] text-green-700 font-semibold">Saved {fmt(savings, currency)}</div>
                 )}

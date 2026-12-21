@@ -621,3 +621,37 @@ export function StepState({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+/**
+ * The two prices a customer sees: Gross Price (what they pay) on top, Net Price
+ * under it. Pass them already formatted; without a net only the gross shows.
+ */
+export function GrossNetPrice({
+  gross,
+  net,
+  className = 'text-lg',
+  netLabel = 'Net Fare',
+  stacked = false,
+}: {
+  gross: string;
+  net?: string;
+  className?: string;
+  netLabel?: string;
+  /** Narrow cards: the net amount goes under its label, so the column stays as wide as one price. */
+  stacked?: boolean;
+}) {
+  return (
+    <div className="leading-tight whitespace-nowrap">
+      <div className={`${className} font-bold text-gray-900 leading-tight`}>
+        <span className="sr-only">Gross price </span>
+        {gross}
+      </div>
+      {net && (
+        <div className="text-xs font-semibold text-gray-700 mt-0.5">
+          {netLabel}:{stacked ? <br /> : ' '}
+          {net}
+        </div>
+      )}
+    </div>
+  );
+}

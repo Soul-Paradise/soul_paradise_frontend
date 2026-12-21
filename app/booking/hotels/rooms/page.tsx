@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyDigits } from '@/lib/money';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { authFetch } from '@/lib/api';
@@ -27,7 +28,7 @@ interface RoomOption {
   providerName: string;
   baseRate: number;
   totalRate: number;
-  taxes: number;
+  netPrice?: number;
   currency: string;
   refundable: boolean;
   payAtHotel: boolean | null;
@@ -46,7 +47,6 @@ interface RoomOption {
   smokingAllowed: boolean;
   availability: number;
   needsPriceCheck: boolean;
-  dailyRates: Array<{ amount: number; date: string }> | null;
   offers: unknown[];
   gstAllowed: boolean;
 }
@@ -59,20 +59,8 @@ interface HotelRoomsResponse {
   rooms: RoomOption[];
 }
 
-interface TaxItem {
-  amount: number;
-  description: string | null;
-}
-
-interface CancellationRule {
-  value: number;
-  start: string;
-  end: string;
-}
-
 interface CancellationPolicy {
   text: string | null;
-  rules: CancellationRule[] | null;
 }
 
 interface HotelPricingDetail {
@@ -84,10 +72,7 @@ interface HotelPricingDetail {
   totalRate: number;
   perRoomRates: Array<{ baseRate: number; totalRate: number }>;
   publishedRate: number;
-  tcsOnTotal: number;
-  taxes: TaxItem[];
-  discounts: Array<{ amount: number; description: string | null }>;
-  dailyRates: Array<{ amount: number; date: string; discount: number }> | null;
+  netPrice?: number;
   refundable: boolean;
   onlineCancellable: boolean;
   cardRequired: boolean;
@@ -188,7 +173,7 @@ function fmt(amount: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
-    maximumFractionDigits: 0,
+    ...moneyDigits(amount),
   }).format(amount);
 }
 
@@ -874,6 +859,9 @@ function RoomCard({
               {room.totalRate > 0 ? (
                 <>
                   <div className="text-xl font-bold text-gray-900">{fmt(room.totalRate, room.currency)}</div>
+                  {room.netPrice != null && (
+                    <div className="text-sm text-gray-700">Net Price: {fmt(room.netPrice, room.currency)}</div>
+                  )}
                   <div className="text-xs text-gray-500">
                     {/* The price covers every room searched, for the whole stay. */}
                     for {roomCount > 1 ? `${roomCount} rooms, ` : ''}{nights} night{nights !== 1 ? 's' : ''}
@@ -1088,8 +1076,14 @@ function PricingPanel({
             <span className="line-through">{fmt(pricing.publishedRate, pricing.currency)}</span>
           </div>
         )}
+        {pricing.netPrice != null && (
+          <div className="flex justify-between text-gray-500">
+            <span>Net Price</span>
+            <span>{fmt(pricing.netPrice, pricing.currency)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-gray-700">
-          <span>Room Rate</span>
+          <span>Gross Price</span>
           <span>{fmt(pricing.totalRate, pricing.currency)}</span>
         </div>
         {roomCount > 1 && (
