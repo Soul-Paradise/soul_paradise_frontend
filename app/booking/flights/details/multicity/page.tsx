@@ -21,6 +21,7 @@ import { SeatSelector } from '@/components/FlightBookingDetails/SeatSelector';
 import { PassengerForm } from '@/components/FlightBookingDetails/PassengerForm';
 import { ContactInfoForm, validateGst } from '@/components/FlightBookingDetails/ContactInfoForm';
 import { BookingSummary } from '@/components/FlightBookingDetails/BookingSummary';
+import { StickySidebar } from '@/components/FlightBookingDetails/StickySidebar';
 import { BookingWizardStepper } from '@/components/FlightBookingDetails/BookingWizardStepper';
 import { redirectToPayment } from '@/lib/safe-redirect';
 import { FareChangeNotice } from '@/components/FlightBookingDetails/FareChangeNotice';
@@ -553,12 +554,10 @@ function MultiCityDetailsContent() {
             </div>
           </div>
 
-          <div className="hidden lg:block w-80 flex-shrink-0">
-            <div className="sticky top-4 space-y-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <BookingSummary {...sidebarProps} />
-              <FareRulesAccordion fareRules={pricing.fareRules} />
-            </div>
-          </div>
+          <StickySidebar topClass="top-[calc(5rem+var(--staging-h))]">
+            <BookingSummary {...sidebarProps} />
+            <FareRulesAccordion fareRules={pricing.fareRules} />
+          </StickySidebar>
         </div>
       </div>
     </main>

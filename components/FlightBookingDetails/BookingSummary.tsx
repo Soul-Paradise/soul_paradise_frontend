@@ -138,7 +138,7 @@ export const BookingSummary = ({
         </span>
       </div>
 
-      <div className="p-4 sm:p-5 space-y-2.5">
+      <div className="p-5 space-y-2.5">
         {totalFare.net !== undefined && (
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Net Fare</span>
@@ -183,7 +183,7 @@ export const BookingSummary = ({
         )}
 
         {/* Total */}
-        <div className="pt-3 border-t border-gray-200 flex justify-between">
+        <div className="pt-3 border-t border-gray-200 flex items-baseline justify-between">
           <span className="text-sm font-semibold text-gray-900">
             Total Amount
           </span>

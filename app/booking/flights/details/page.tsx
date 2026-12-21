@@ -32,6 +32,7 @@ import { SeatSelector } from '@/components/FlightBookingDetails/SeatSelector';
 import { PassengerForm } from '@/components/FlightBookingDetails/PassengerForm';
 import { ContactInfoForm, validateGst } from '@/components/FlightBookingDetails/ContactInfoForm';
 import { BookingSummary } from '@/components/FlightBookingDetails/BookingSummary';
+import { StickySidebar } from '@/components/FlightBookingDetails/StickySidebar';
 import { BookingWizardStepper } from '@/components/FlightBookingDetails/BookingWizardStepper';
 import { redirectToPayment } from '@/lib/safe-redirect';
 import { formatHoldLength } from '@/lib/hold';
@@ -675,7 +676,7 @@ function FlightDetailsContent() {
             {/* Mobile-only sidebar */}
             <div className="lg:hidden">
               <div className="space-y-4">
-                <div data-fare-rules className="scroll-mt-4">
+                <div data-fare-rules className="scroll-mt-[calc(9rem+var(--staging-h))]">
                   <FareRulesAccordion fareRules={pricing.fareRules} />
                 </div>
                 <BookingSummary {...sidebarProps} />
@@ -684,17 +685,14 @@ function FlightDetailsContent() {
           </div>
 
           {/* Sidebar - Desktop Only */}
-          <div className="hidden lg:block w-80 flex-shrink-0">
-            {/* Summary + fare rules travel together: the rules have to stay
-                readable on the traveller step, not just on mobile. The column
-                scrolls on its own so a long rules table is never cut off. */}
-            <div className="sticky top-4 space-y-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <BookingSummary {...sidebarProps} />
-              <div data-fare-rules>
-                <FareRulesAccordion fareRules={pricing.fareRules} />
-              </div>
+          {/* Summary + fare rules travel together: the rules have to stay
+              readable on the traveller step, not just on mobile. */}
+          <StickySidebar>
+            <BookingSummary {...sidebarProps} />
+            <div data-fare-rules className="scroll-mt-[calc(9rem+var(--staging-h))]">
+              <FareRulesAccordion fareRules={pricing.fareRules} />
             </div>
-          </div>
+          </StickySidebar>
         </div>
       </div>
     </main>
