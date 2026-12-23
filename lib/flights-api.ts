@@ -183,6 +183,13 @@ export interface MultiCityPriceLeg {
 
 // ========== Pricing & Booking Types ==========
 
+/** "0 Kg" = none included; null = not published by the airline. */
+export interface PaxFreeBaggage {
+  paxType: 'ADT' | 'CHD' | 'INF';
+  checkIn: string | null;
+  cabin: string | null;
+}
+
 export interface SegmentDetail {
   fuid: number;
   flightNo: string;
@@ -208,6 +215,8 @@ export interface SegmentDetail {
   cabinBaggage?: string | null; // cabin allowance when published
   mealsIncluded?: string | null;
   pieceDescription?: string | null;
+  /** Free allowance per passenger type on this booking (adult / child / infant). */
+  freeBaggage?: PaxFreeBaggage[];
   refundable?: string;
   operatingAirlineCode?: string; // codeshare operator, when different
   amenities?: string;
