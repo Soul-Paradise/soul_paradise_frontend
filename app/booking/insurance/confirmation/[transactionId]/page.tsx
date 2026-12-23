@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Download, FileText, Loader2 } from 'lucide-react';
+import { Download, FileText, Loader2, ShieldCheck } from 'lucide-react';
+import { ReviewPrompt } from '@/components/Reviews';
 import { useRequireAuth } from '@/contexts/AuthContext';
 import { formatCoverage, formatInr, getPolicyDetails, type PolicyDetails } from '@/lib/insurance-api';
 import { downloadInsurancePolicy } from '@/lib/bookings-api';
@@ -108,6 +109,19 @@ export default function InsuranceConfirmationPage() {
             </SecondaryButton>
           ))}
       </ConfirmationHero>
+
+      {issued && (
+        <ReviewPrompt
+          subject={{
+            bookingType: 'INSURANCE',
+            bookingId: data.bookingId || data.transactionId,
+            title: data.planName || 'Travel insurance',
+            subtitle: [data.provider, data.destinations].filter(Boolean).join(' · '),
+            icon: ShieldCheck,
+            accent: 'purple',
+          }}
+        />
+      )}
 
       <ConfirmationSection title="Policy">
         <dl>
