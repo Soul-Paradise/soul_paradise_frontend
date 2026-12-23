@@ -1,30 +1,13 @@
 'use client';
 
-import { AirlineLogo } from '@/components/AirlineLogo';
 import { useAccordion } from '@/lib/accordion';
 import type { SegmentDetail } from '@/lib/flights-api';
 import { elapsedMinutes } from '@/lib/local-time';
-import { ViewerTimeInfo, LocalTimesNote } from './LocalTime';
+import { LocalTimesNote } from './LocalTime';
+import { SegmentItinerary } from './SegmentItinerary';
 
 interface FlightSegmentsProps {
   segments: SegmentDetail[];
-}
-
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-IN', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 }
 
 function formatDateShort(iso: string) {
@@ -34,19 +17,6 @@ function formatDateShort(iso: string) {
     month: 'short',
     year: '2-digit',
   });
-}
-
-function formatDuration(d: string) {
-  if (!d) return '';
-  if (d.startsWith('PT')) {
-    const h = d.match(/(\d+)H/)?.[1] || '0';
-    const m = d.match(/(\d+)M/)?.[1] || '0';
-    return `${h}h ${m}m`;
-  }
-  const h = d.match(/(\d+)\s*h/i)?.[1];
-  const m = d.match(/(\d+)\s*m/i)?.[1];
-  if (h || m) return `${h || '0'}h ${m || '0'}m`;
-  return d;
 }
 
 // Each time is local to its own airport, so durations are worked out on the
@@ -65,23 +35,6 @@ function legDuration(first: SegmentDetail, last: SegmentDetail) {
   return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
 }
 
-function connectionGap(prev: SegmentDetail, next: SegmentDetail) {
-  const totalMin = elapsedMinutes(
-    prev.arrivalTime,
-    prev.arrivalTimezone,
-    next.departureTime,
-    next.departureTimezone,
-  );
-  if (totalMin === null) return '';
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}m`;
-}
-
-function cityOf(name: string, code: string) {
-  return name?.split('|')[0]?.trim() || code;
-}
-
 function cabinLabel(cabin: string) {
   const map: Record<string, string> = {
     E: 'Economy',
@@ -91,12 +44,6 @@ function cabinLabel(cabin: string) {
   };
   return map[cabin] || cabin || 'Economy';
 }
-
-const PlaneIcon = ({ className = '' }: { className?: string }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24">
-    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
-  </svg>
-);
 
 const Arrow = ({ className = '' }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 20 20">
@@ -198,187 +145,7 @@ const LegDetailed = ({ segments, label }: LegDetailedProps) => {
         </div>
       </div>
 
-      {/* Segments */}
-      {segments.map((seg, i) => (
-        <div key={i}>
-          <div className="px-5 pt-4 min-w-0">
-            {/* Airline + meta */}
-            <div className="flex items-center gap-3 flex-wrap min-w-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <AirlineLogo
-                  code={seg.airlineCode}
-                  name={seg.airline}
-                  size={36}
-                  fallback={
-                    <div className="w-9 h-9 rounded bg-gray-100 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-700 flex-shrink-0">
-                      {seg.airlineCode}
-                    </div>
-                  }
-                />
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-gray-900 truncate leading-tight">
-                    {seg.airline}
-                  </div>
-                  <div className="text-[11px] text-gray-500 leading-tight">
-                    {seg.flightNo}
-                    {seg.operatingAirlineCode && <> · Operated by {seg.operatingAirlineCode}</>}
-                  </div>
-                </div>
-              </div>
-              <div className="sm:ml-auto flex flex-wrap items-stretch border border-gray-200 rounded-md overflow-hidden text-[11px] max-w-full">
-                <div className="px-3 py-1.5 border-r border-gray-200">
-                  <div className="text-gray-400 uppercase tracking-wide">Aircraft</div>
-                  <div className="text-gray-800 font-medium">
-                    {seg.aircraft || seg.equipmentType || 'N/A'}
-                  </div>
-                </div>
-                <div className="px-3 py-1.5 border-r border-gray-200">
-                  <div className="text-gray-400 uppercase tracking-wide">Travel Class</div>
-                  <div className="text-gray-800 font-medium">{cabinLabel(seg.cabin)}</div>
-                </div>
-                {seg.baggage && (
-                  <div className="px-3 py-1.5 border-r border-gray-200">
-                    <div className="text-gray-400 uppercase tracking-wide">Check-In Baggage</div>
-                    <div className="text-gray-800 font-medium">
-                      {seg.baggage}
-                      {seg.pieceDescription && (
-                        <span className="block text-[10px] text-gray-400 font-normal normal-case">
-                          {seg.pieceDescription}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-                <div className="px-3 py-1.5">
-                  <div className="text-gray-400 uppercase tracking-wide">Cabin Baggage</div>
-                  {/* Resolved server-side from the included-baggage text when
-                      the airline publishes it; never invented otherwise. */}
-                  <div className="text-gray-800 font-medium">
-                    {seg.cabinBaggage || 'As per airline policy'}
-                  </div>
-                </div>
-                {seg.mealsIncluded && (
-                  <div className="px-3 py-1.5 border-l border-gray-200">
-                    <div className="text-gray-400 uppercase tracking-wide">Meal</div>
-                    <div className="text-emerald-700 font-medium">Meal included</div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Segment timeline */}
-            <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 pb-4 min-w-0">
-              <div className="min-w-0">
-                <div className="text-2xl font-bold text-gray-900 leading-tight">
-                  {formatTime(seg.departureTime)}
-                  <ViewerTimeInfo time={seg.departureTime} timezone={seg.departureTimezone} />
-                </div>
-                <div className="text-[12px] text-gray-700 mt-0.5">
-                  {formatDate(seg.departureTime)}
-                </div>
-                <div className="text-[12px] text-gray-700 mt-0.5">
-                  {cityOf(seg.fromName, seg.from)} <span className="font-semibold">[{seg.from}]</span>
-                </div>
-                {(seg.fromName || seg.departureTerminal) && (
-                  <div className="text-[12px] text-gray-500">
-                    {seg.fromName?.split('|')[0]?.trim()}
-                    {seg.departureTerminal ? `, Terminal ${seg.departureTerminal}` : ''}
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-col items-center min-w-[80px] sm:min-w-[120px]">
-                <div className="text-[12px] text-gray-500 whitespace-nowrap">
-                  {formatDuration(seg.duration) || legDuration(seg, seg)}
-                </div>
-                <div className="w-full flex items-center mt-1">
-                  <div className="h-px flex-1 border-t border-dashed border-sky-300" />
-                  <PlaneIcon className="w-3.5 h-3.5 text-sky-500 mx-1" />
-                  <div className="h-px flex-1 border-t border-dashed border-sky-300" />
-                </div>
-              </div>
-              <div className="text-right min-w-0">
-                <div className="text-2xl font-bold text-gray-900 leading-tight">
-                  {formatTime(seg.arrivalTime)}
-                  <ViewerTimeInfo time={seg.arrivalTime} timezone={seg.arrivalTimezone} align="right" />
-                </div>
-                <div className="text-[12px] text-gray-700 mt-0.5">
-                  {formatDate(seg.arrivalTime)}
-                </div>
-                <div className="text-[12px] text-gray-700 mt-0.5">
-                  {cityOf(seg.toName, seg.to)} <span className="font-semibold">[{seg.to}]</span>
-                </div>
-                {(seg.toName || seg.arrivalTerminal) && (
-                  <div className="text-[12px] text-gray-500">
-                    {seg.toName?.split('|')[0]?.trim()}
-                    {seg.arrivalTerminal ? `, Terminal ${seg.arrivalTerminal}` : ''}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Intermediate technical stops (hops) */}
-            {seg.hops && seg.hops.length > 0 && (
-              <div className="mb-4 space-y-1.5">
-                {seg.hops.map((hop, hi) => (
-                  <div
-                    key={hi}
-                    className="flex items-center gap-2 rounded-md bg-amber-50 border border-amber-100 px-3 py-1.5 text-[11px] text-amber-800"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
-                    <span>
-                      Technical stop at{' '}
-                      <span className="font-semibold">
-                        {cityOf(hop.arrivalName, hop.arrivalCode)} [{hop.arrivalCode}]
-                      </span>
-                      {hop.arrivalTime && (
-                        <>
-                          {' '}· Arrives {formatTime(hop.arrivalTime)}
-                        </>
-                      )}
-                      {hop.departureTime && (
-                        <>
-                          , Departs {formatTime(hop.departureTime)}
-                        </>
-                      )}
-                      {hop.duration && (
-                        <>
-                          {' '}· {formatDuration(hop.duration)}
-                        </>
-                      )}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Connection banner */}
-          {i < segments.length - 1 && (
-            <div className="mx-5 mb-4 rounded-md bg-gradient-to-r from-sky-50 via-indigo-50 to-sky-50 border border-sky-100 px-3 py-2 text-[12px] text-gray-700 flex items-center gap-2">
-              <svg className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>
-                Change planes at{' '}
-                <span className="font-semibold">
-                  {cityOf(segments[i].toName, segments[i].to)} [{segments[i].to}]
-                </span>
-                , Connecting Time:{' '}
-                <span className="font-semibold">
-                  {connectionGap(segments[i], segments[i + 1])}
-                </span>
-              </span>
-            </div>
-          )}
-
-          {/* Inter-segment border */}
-          {i < segments.length - 1 && <div className="border-b border-gray-100" />}
-        </div>
-      ))}
-
-      {/* No static "Meal, Seat are chargeable" footer: each segment shows
-          "Meal included" when the API says so, and seat prices come from the
-          live seat map. */}
+      <SegmentItinerary segments={segments} />
     </div>
   );
 };
