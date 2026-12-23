@@ -1,6 +1,7 @@
 'use client';
 import { moneyDigits } from '@/lib/money';
 import { TripInsuranceOfferCard } from '@/components/Insurance/TripInsuranceOffer';
+import { ReviewPrompt } from '@/components/Reviews';
 
 import { AirlineLogo } from '@/components/AirlineLogo';
 import { useEffect, useState, Suspense, useCallback } from 'react';
@@ -326,6 +327,21 @@ function ConfirmationContent() {
 
       {isSuccess && !isCancelled && (
         <TripInsuranceOfferCard service="FLIGHT" bookingId={booking.transactionId || booking.bookingId} />
+      )}
+
+      {isSuccess && !isCancelled && booking.transactionId && booking.flights.length > 0 && (
+        <ReviewPrompt
+          subject={{
+            bookingType: 'FLIGHT',
+            bookingId: booking.transactionId,
+            title: `${booking.flights[0].from} → ${booking.flights[booking.flights.length - 1].to}`,
+            subtitle: [booking.flights[0].airline, formatDate(booking.flights[0].departureTime)]
+              .filter(Boolean)
+              .join(' · '),
+            icon: Plane,
+            accent: 'blue',
+          }}
+        />
       )}
 
       {cancelMessage && (

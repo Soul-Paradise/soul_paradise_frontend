@@ -41,6 +41,21 @@ import { PageHero, IconTile, type Accent } from '@/components/Page';
 import { useSiteImages } from '@/components/SiteImages';
 import { BookButton } from '@/components/Results/ui';
 import { formatPayBy } from '@/lib/hold';
+import {
+  BookingReviewStrip,
+  ReviewDialog,
+  useMyReviews,
+  type ReviewSubject,
+} from '@/components/Reviews';
+import type { BookingReview } from '@/lib/reviews-api';
+
+/** What a booking card needs to show and start its review. */
+interface ReviewHooks {
+  review: BookingReview | null;
+  onReview: (subject: ReviewSubject, rating?: number) => void;
+}
+
+const REVIEW_PROMPT = 'How was your booking experience?';
 
 type TabKey = 'flights' | 'hotels' | 'insurance' | 'payments';
 
@@ -259,6 +274,14 @@ function OrdersContent() {
   const [preview, setPreview] = useState<HotelCancellationPreview | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
+  // Booking reviews: one per confirmed booking, opened from its card.
+  const reviews = useMyReviews(isAuthenticated);
+  const [reviewing, setReviewing] = useState<{ subject: ReviewSubject; rating: number } | null>(null);
+  const reviewHooks = (type: ReviewSubject['bookingType'], bookingId: string): ReviewHooks => ({
+    review: reviews.get(type, bookingId),
+    onReview: (subject, rating = 0) => setReviewing({ subject, rating }),
+  });
+
   const openCancel = (booking: HotelBookingSummary) => {
     setCancelTarget(booking);
     setPreview(null);
@@ -412,7 +435,7 @@ function OrdersContent() {
             <BookingList
               empty={emptyState('You have no flight bookings yet.')}
               items={flights.map((b) => (
-                <FlightCard key={b.bookingId} booking={b} />
+                <FlightCard key={b.bookingId} booking={b} {...reviewHooks('FLIGHT', b.bookingId)} />
               ))}
             />
           )}
@@ -423,6 +446,7 @@ function OrdersContent() {
                 <HotelCard
                   key={b.bookingId}
                   booking={b}
+                  {...reviewHooks('HOTEL', b.bookingId)}
                   onCancel={() => {
                     setCancelRemarks('');
                     openCancel(b);
@@ -435,7 +459,7 @@ function OrdersContent() {
             <BookingList
               empty={emptyState('You have no insurance bookings yet.')}
               items={insurance.map((b) => (
-                <InsuranceCard key={b.bookingId} booking={b} />
+                <InsuranceCard key={b.bookingId} booking={b} {...reviewHooks('INSURANCE', b.bookingId)} />
               ))}
             />
           )}
@@ -448,6 +472,16 @@ function OrdersContent() {
             />
           )}
         </section>
+      )}
+
+      {reviewing && (
+        <ReviewDialog
+          subject={reviewing.subject}
+          existing={reviews.get(reviewing.subject.bookingType, reviewing.subject.bookingId)}
+          initialRating={reviewing.rating}
+          onClose={() => setReviewing(null)}
+          onSaved={reviews.remember}
+        />
       )}
 
       {/* Hotel cancellation modal */}
@@ -615,7 +649,7 @@ function MetaRow({
   );
 }
 
-function FlightCard({ booking }: { booking: FlightBookingSummary }) {
+function FlightCard({ booking, review, onReview }: { booking: FlightBookingSummary } & ReviewHooks) {
   // Older bookings were saved without a route summary, and the Benzy
   // transaction id only exists once ticketing succeeds - fall back gracefully.
   const route =
@@ -686,6 +720,27 @@ function FlightCard({ booking }: { booking: FlightBookingSummary }) {
           />
         </div>
       )}
+      {status === 'Confirmed' && (
+        <BookingReviewStrip
+          review={review}
+          prompt={REVIEW_PROMPT}
+          onOpen={(rating) =>
+            onReview(
+              {
+                bookingType: 'FLIGHT',
+                bookingId: booking.bookingId,
+                title: route,
+                subtitle: [booking.airline, booking.departureDate && formatDate(booking.departureDate)]
+                  .filter(Boolean)
+                  .join(' · '),
+                icon: Plane,
+                accent: 'blue',
+              },
+              rating,
+            )
+          }
+        />
+      )}
     </CardShell>
   );
 }
@@ -693,10 +748,12 @@ function FlightCard({ booking }: { booking: FlightBookingSummary }) {
 function HotelCard({
   booking,
   onCancel,
+  review,
+  onReview,
 }: {
   booking: HotelBookingSummary;
   onCancel: () => void;
-}) {
+} & ReviewHooks) {
   const cancellable = canCancel(booking.status);
   const status = normalizeStatus(booking.status);
   // A voucher exists once the hotel confirmed it (also kept after a cancel).
@@ -751,11 +808,32 @@ function HotelCard({
           )}
         </div>
       )}
+      {status === 'Confirmed' && (
+        <BookingReviewStrip
+          review={review}
+          prompt={REVIEW_PROMPT}
+          onOpen={(rating) =>
+            onReview(
+              {
+                bookingType: 'HOTEL',
+                bookingId: booking.bookingId,
+                title: booking.hotelName || 'Hotel booking',
+                subtitle: [booking.city, `${formatDate(booking.checkInDate)} → ${formatDate(booking.checkOutDate)}`]
+                  .filter(Boolean)
+                  .join(' · '),
+                icon: Hotel,
+                accent: 'green',
+              },
+              rating,
+            )
+          }
+        />
+      )}
     </CardShell>
   );
 }
 
-function InsuranceCard({ booking }: { booking: InsuranceBookingSummary }) {
+function InsuranceCard({ booking, review, onReview }: { booking: InsuranceBookingSummary } & ReviewHooks) {
   const status = normalizeStatus(booking.status);
   const confirmed = status === 'Confirmed' && booking.policyAvailable;
   const title = booking.planName || booking.policyType || 'Travel insurance';
@@ -828,6 +906,27 @@ function InsuranceCard({ booking }: { booking: InsuranceBookingSummary }) {
           </div>
         )}
       </div>
+      {status === 'Confirmed' && (
+        <BookingReviewStrip
+          review={review}
+          prompt={REVIEW_PROMPT}
+          onOpen={(rating) =>
+            onReview(
+              {
+                bookingType: 'INSURANCE',
+                bookingId: booking.bookingId,
+                title,
+                subtitle: [booking.provider, `${formatDate(booking.startDate)} → ${formatDate(booking.endDate)}`]
+                  .filter(Boolean)
+                  .join(' · '),
+                icon: ShieldCheck,
+                accent: 'purple',
+              },
+              rating,
+            )
+          }
+        />
+      )}
     </CardShell>
   );
 }

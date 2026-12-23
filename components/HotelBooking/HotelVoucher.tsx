@@ -3,7 +3,8 @@ import { moneyDigits } from '@/lib/money';
 import { TripInsuranceOfferCard } from '@/components/Insurance/TripInsuranceOffer';
 
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Hotel } from 'lucide-react';
+import { ReviewPrompt } from '@/components/Reviews';
 import { downloadHotelVoucher } from '@/lib/bookings-api';
 import {
   BookButton,
@@ -181,6 +182,22 @@ export function BookingConfirmation({ voucher, onDone }: { voucher: BookingVouch
       {downloadError && <p className="text-xs text-(--color-danger) text-center">{downloadError}</p>}
 
       <TripInsuranceOfferCard service="HOTEL" bookingId={voucher.bookingId} />
+
+      {/* Only once the hotel confirmed it (the server refuses other states too). */}
+      {voucher.transactionId && !/pending|processing|fail|cancel|review/i.test(voucher.status || '') && (
+        <ReviewPrompt
+          subject={{
+            bookingType: 'HOTEL',
+            bookingId: voucher.transactionId,
+            title: voucher.hotel.name || 'Hotel booking',
+            subtitle: [voucher.hotel.address.city, `${voucher.nights} night${voucher.nights === 1 ? '' : 's'}`]
+              .filter(Boolean)
+              .join(' · '),
+            icon: Hotel,
+            accent: 'green',
+          }}
+        />
+      )}
 
       <ConfirmationSection title="Your stay">
         <div className="flex items-start gap-4">
